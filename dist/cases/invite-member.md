@@ -39,6 +39,7 @@ Uses: `Button`, `Center`, `Cluster`, `Form`, `Heading`, `Modal`, `Paragraph`, `S
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { UserPlus } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Modal from 'oneslash-design-system/components/modal';
 import Heading from 'oneslash-design-system/components/heading';
@@ -121,7 +122,7 @@ export default function InviteMemberByEmail() {
       <Stack gap="large">
         <Cluster>
           <Heading level={1} size="h5">Members</Heading>
-          <Button size="small" type="primary" state="enabled" label="Invite Member" decoIcon="UserPlus" onClickButton={handleOpen} />
+          <Button size="small" type="primary" state="enabled" label="Invite Member" decoIcon={UserPlus} onClickButton={handleOpen} />
         </Cluster>
         <TableContainer stackOnPhone>
           {members.map((m) => (
@@ -166,6 +167,7 @@ Uses: `Button`, `Center`, `Cluster`, `EmptyBox`, `Heading`, `Modal`, `Paragraph`
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Check, Copy, Link as LinkIcon, UserPlus } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Modal from 'oneslash-design-system/components/modal';
 import Heading from 'oneslash-design-system/components/heading';
@@ -256,7 +258,7 @@ export default function InviteMemberByLink() {
       <Stack gap="large">
         <Cluster>
           <Heading level={1} size="h5">Members</Heading>
-          <Button size="small" type="primary" state="enabled" label="Invite Member" decoIcon="UserPlus" onClickButton={() => setOpen(true)} />
+          <Button size="small" type="primary" state="enabled" label="Invite Member" decoIcon={UserPlus} onClickButton={() => setOpen(true)} />
         </Cluster>
         <TableContainer stackOnPhone>
           {members.map((m) => (
@@ -279,7 +281,7 @@ export default function InviteMemberByLink() {
         <Stack gap="small" align="start">
           <TextField id="invite-member-link" label="Invite link" value={inviteLink} readOnly onChange={() => {}} />
           {copyBlocked && <Paragraph tone="secondary" size="body2" measure="none">Copying is blocked here. Select the link and copy it.</Paragraph>}
-          <Button size="small" type="secondary" state="enabled" label={copied ? 'Copied' : 'Copy'} decoIcon={copied ? 'Check' : 'Copy'} onClickButton={handleCopy} />
+          <Button size="small" type="secondary" state="enabled" label={copied ? 'Copied' : 'Copy'} decoIcon={copied ? Check : Copy} onClickButton={handleCopy} />
         </Stack>
         <Stack gap="small">
           <Heading level={3} size="subtitle1">Other links that still work</Heading>
@@ -306,7 +308,7 @@ export default function InviteMemberByLink() {
               ))}
             </TableContainer>
           ) : (
-            <EmptyBox size="small" icon="Link" text="No other links" secondText="Links you make here show until they stop working." />
+            <EmptyBox size="small" icon={LinkIcon} text="No other links" secondText="Links you make here show until they stop working." />
           )}
         </Stack>
       </Modal>

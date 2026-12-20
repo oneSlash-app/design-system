@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { MessageCircle } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
@@ -45,7 +46,7 @@ export default function ConversationStartersChips() {
     return (<Center width="page">
       <Stack gap="large">
         <Heading level={1} size="h5">{`Ask ${agentName}`}</Heading>
-        {thread.length === 0 ? (<EmptyBox size="large" icon="MessageCircle" text="No messages yet" secondText={`Ask ${agentName} about the launch, or start with one of these.`} action={<Cluster gap="small">
+        {thread.length === 0 ? (<EmptyBox size="large" icon={MessageCircle} text="No messages yet" secondText={`Ask ${agentName} about the launch, or start with one of these.`} action={<Cluster gap="small">
                 {starters.map((s) => (<Tag key={s} variant="contained" size="small" label={s} toggle={false} onClick={() => fillWith(s)}/>))}
               </Cluster>}/>) : (
         // A real app gives the list that holds the rows role="log".

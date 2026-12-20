@@ -38,6 +38,7 @@ Uses: `Button`, `Center`, `Cluster`, `EmptyBox`, `Heading`, `IconButton`, `Line`
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Copy, Ellipsis, Link as LinkIcon, Trash2 } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
@@ -213,7 +214,7 @@ export default function OverflowMenuOnARow() {
                             color="iconOnly"
                             state={menuOpen && menuRow?.id === r.id ? 'selected' : 'enabled'}
                             size="small"
-                            iconName="Ellipsis"
+                            icon={Ellipsis}
                             ariaLabel={`More actions for ${r.name}`}
                             aria-haspopup="menu"
                             aria-expanded={menuOpen && menuRow?.id === r.id}
@@ -233,11 +234,11 @@ export default function OverflowMenuOnARow() {
       </Stack>
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label={menuRow ? `Actions for ${menuRow.name}` : 'Report actions'} width={200}>
-          <MenuItem size="small" iconName="Copy" label="Duplicate" onClick={() => choose(duplicate)} />
-          <MenuItem size="small" iconName="Link" label="Copy Link" onClick={() => choose(copyLink)} />
+          <MenuItem size="small" icon={Copy} label="Duplicate" onClick={() => choose(duplicate)} />
+          <MenuItem size="small" icon={LinkIcon} label="Copy Link" onClick={() => choose(copyLink)} />
           <Line />
           {/* Delete is last, and danger. */}
-          <MenuItem size="small" color="danger" iconName="Trash2" label="Delete" onClick={() => choose(askToDelete)} />
+          <MenuItem size="small" color="danger" icon={Trash2} label="Delete" onClick={() => choose(askToDelete)} />
         </Menu>
       </Popover>
     </Center>
@@ -254,6 +255,7 @@ Uses: `Button`, `Center`, `Cluster`, `Heading`, `IconButton`, `Line`, `List`, `M
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Copy, Ellipsis, Link as LinkIcon, Trash2 } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Modal from 'oneslash-design-system/components/modal';
 import Surface from 'oneslash-design-system/components/surface';
@@ -374,7 +376,7 @@ export default function OverflowMenuInAHeader() {
                 color="iconOnly"
                 state={open ? 'selected' : 'enabled'}
                 size="small"
-                iconName="Ellipsis"
+                icon={Ellipsis}
                 ariaLabel="More actions for Q3 report"
                 aria-haspopup="menu"
                 aria-expanded={open}
@@ -387,11 +389,11 @@ export default function OverflowMenuInAHeader() {
       )}
       <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>
         <Menu navigable aria-label="Actions for Q3 report" width={200}>
-          <MenuItem size="small" iconName="Copy" label="Duplicate" onClick={duplicate} />
-          <MenuItem size="small" iconName="Link" label="Copy Link" onClick={copyLink} />
+          <MenuItem size="small" icon={Copy} label="Duplicate" onClick={duplicate} />
+          <MenuItem size="small" icon={LinkIcon} label="Copy Link" onClick={copyLink} />
           <Line />
           {/* Delete is last, and danger. */}
-          <MenuItem size="small" color="danger" iconName="Trash2" label="Delete" onClick={askToDelete} />
+          <MenuItem size="small" color="danger" icon={Trash2} label="Delete" onClick={askToDelete} />
         </Menu>
       </Popover>
       {/* The page is not a row in a list, so the confirm is a small Modal, as the case 'Delete confirm' says. */}

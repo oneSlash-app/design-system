@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
+import { Pencil } from 'lucide-react';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import TextField from '../../components/textField';
@@ -49,7 +50,7 @@ export default function RenameInline() {
             }} onBlur={save}/>) : (<Cluster gap="small">
             <Heading level={1} size="h5">{name}</Heading>
             <Tooltip title="Rename">
-              <IconButton color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Rename project" onClick={startEditing}/>
+              <IconButton color="iconOnly" state="enabled" size="small" icon={Pencil} ariaLabel="Rename project" onClick={startEditing}/>
             </Tooltip>
           </Cluster>)}
         <Paragraph tone="secondary" size="body2" measure="none">12 tasks. Updated 2 days ago by Dana Lee.</Paragraph>

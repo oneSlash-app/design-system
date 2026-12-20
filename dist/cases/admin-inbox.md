@@ -32,6 +32,7 @@ Uses: `Button`, `Cluster`, `EmptyBox`, `Heading`, `IconButton`, `PageHeader`, `P
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { CloudOff, Mail, MailOpen, RefreshCw } from 'lucide-react';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import PageHeader from 'oneslash-design-system/components/pageHeader';
 import Surface from 'oneslash-design-system/components/surface';
@@ -96,7 +97,7 @@ export default function AdminInboxList() {
         {/* The header stays while the list loads or fails. */}
         <PageHeader level={1} title="Messages" lede={`${unread} of ${messages.length} unread`} />
         <Cluster>
-          <Button size="small" type="secondary" state="enabled" label="Refresh" decoIcon="RefreshCw" loading={busy && !failed} onClickButton={load} />
+          <Button size="small" type="secondary" state="enabled" label="Refresh" decoIcon={RefreshCw} loading={busy && !failed} onClickButton={load} />
         </Cluster>
         {busy && !failed && (
           <Stack gap="small">
@@ -110,7 +111,7 @@ export default function AdminInboxList() {
           <Surface minHeight="tall" align="center">
             <EmptyBox
               size="large"
-              icon="CloudOff"
+              icon={CloudOff}
               text="Could not load messages"
               secondText="Check your connection and try again."
               action={<Button size="medium" type="primary" state="enabled" label="Try Again" loading={busy} onClickButton={load} />}
@@ -133,7 +134,7 @@ export default function AdminInboxList() {
                       {/* The icon shows what the Button does: an open envelope marks the message read, a closed one marks it unread. */}
                       <Tooltip title={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`}>
                         <IconButton
-                          iconName={m.read ? 'Mail' : 'MailOpen'}
+                          icon={m.read ? Mail : MailOpen}
                           ariaLabel={`Mark message from ${m.from} as ${m.read ? 'unread' : 'read'}`}
                           color={m.read ? 'iconOnly' : 'primary'}
                           state="enabled"
@@ -164,6 +165,7 @@ Uses: `Button`, `Cluster`, `Heading`, `ItemList`, `PageHeader`, `PageShell`, `Pa
 ```tsx
 'use client';
 import { useState } from 'react';
+import { ChevronLeft, CircleCheck } from 'lucide-react';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import PageHeader from 'oneslash-design-system/components/pageHeader';
 import ItemList from 'oneslash-design-system/components/itemList';
@@ -235,7 +237,7 @@ export default function AdminInboxSplit() {
           navWidth="wide"
           nav={list}
           showContent={showDetail}
-          back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Messages" onClickButton={() => setShowDetail(false)} />}
+          back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Messages" onClickButton={() => setShowDetail(false)} />}
         >
           <Stack gap="small">
             <Heading level={2} size="h6">{message.subject}</Heading>
@@ -247,7 +249,7 @@ export default function AdminInboxSplit() {
             ))}
           </Stack>
           <Cluster>
-            <Button size="medium" type="secondary" state="enabled" decoIcon="CircleCheck" label={message.read ? 'Mark as Unread' : 'Mark as Read'} onClickButton={() => toggle(message.id)} />
+            <Button size="medium" type="secondary" state="enabled" decoIcon={CircleCheck} label={message.read ? 'Mark as Unread' : 'Mark as Read'} onClickButton={() => toggle(message.id)} />
           </Cluster>
         </SettingsLayout>
       </Stack>

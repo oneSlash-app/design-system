@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Bot } from 'lucide-react';
+import { Bot, ClipboardPlus, Copy, Ellipsis, Flag, Pencil, SmilePlus, Trash2 } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
@@ -247,7 +247,7 @@ export default function MessageActionsMenu() {
                         color="iconOnly"
                         state={menuOpen && menuRow?.id === m.id ? 'selected' : 'enabled'}
                         size="small"
-                        iconName="Ellipsis"
+                        icon={Ellipsis}
                         ariaLabel={`More actions for message from ${m.from}`}
                         aria-haspopup="menu"
                         aria-expanded={menuOpen && menuRow?.id === m.id}
@@ -302,12 +302,12 @@ export default function MessageActionsMenu() {
       {/* A navigable Menu focuses its first item and takes the arrow keys, Home, End and letters. */}
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={closeMenu} returnFocus>
         <Menu navigable aria-label="Message actions" width={200}>
-          <MenuItem size="small" iconName="SmilePlus" label="Add Reaction" onClick={() => choose(react)} />
-          <MenuItem size="small" iconName="Copy" label="Copy" onClick={() => choose(copy)} />
-          {menuRow?.from === me && <MenuItem size="small" iconName="Pencil" label="Edit" onClick={() => choose(startEditing)} />}
-          <MenuItem size="small" iconName="ClipboardPlus" label="Create Task" onClick={() => choose(createTask)} />
-          {menuRow?.from !== me && <MenuItem size="small" iconName="Flag" label="Report" onClick={() => choose(report)} />}
-          {menuRow?.from === me && <MenuItem size="small" color="danger" iconName="Trash2" label="Delete" onClick={() => choose(askToDelete)} />}
+          <MenuItem size="small" icon={SmilePlus} label="Add Reaction" onClick={() => choose(react)} />
+          <MenuItem size="small" icon={Copy} label="Copy" onClick={() => choose(copy)} />
+          {menuRow?.from === me && <MenuItem size="small" icon={Pencil} label="Edit" onClick={() => choose(startEditing)} />}
+          <MenuItem size="small" icon={ClipboardPlus} label="Create Task" onClick={() => choose(createTask)} />
+          {menuRow?.from !== me && <MenuItem size="small" icon={Flag} label="Report" onClick={() => choose(report)} />}
+          {menuRow?.from === me && <MenuItem size="small" color="danger" icon={Trash2} label="Delete" onClick={() => choose(askToDelete)} />}
         </Menu>
       </Popover>
     </Center>

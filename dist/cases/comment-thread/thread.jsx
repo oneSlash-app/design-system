@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { ChevronLeft } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import Tag from '../../components/tag';
@@ -53,7 +54,7 @@ export default function CommentThreadThread() {
       <Stack gap="large">
         <Heading level={1} size="h5">Comments</Heading>
         {/* On a phone the thread takes the screen, so Back goes to the list. From md a real app shows the list beside it and leaves Back out. */}
-        <TitleBar level={2} title="Thread" back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Comments"/>} meta={<>
+        <TitleBar level={2} title="Thread" back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Comments"/>} meta={<>
               {comment.place}
               {done && <Tag variant="textOnly" size="small" label="Done"/>}
             </>} actions={<Button size="small" type="secondary" state="enabled" label={done ? 'Reopen' : 'Mark Done'} onClickButton={toggleDone}/>}/>

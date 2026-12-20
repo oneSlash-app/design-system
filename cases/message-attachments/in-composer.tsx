@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Paperclip } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
@@ -175,7 +176,7 @@ export default function MessageAttachmentsInComposer() {
                 color="iconOnly"
                 state={atLimit ? 'disabled' : 'enabled'}
                 size="small"
-                iconName="Paperclip"
+                icon={Paperclip}
                 ariaLabel="Attach files"
                 onClick={attach}
               />

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Check, Ellipsis, Mail } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import TitleBar from '../../components/titleBar';
 import Paragraph from '../../components/paragraph';
@@ -184,7 +185,7 @@ export default function BulkActionsPagedTable() {
                   color="iconOnly"
                   state={menuOpen ? 'selected' : 'enabled'}
                   size="small"
-                  iconName="Ellipsis"
+                  icon={Ellipsis}
                   ariaLabel={`More actions for ${plural(count)}`}
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
@@ -248,8 +249,8 @@ export default function BulkActionsPagedTable() {
 
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label={`Actions for ${plural(count)}`} width={200}>
-          <MenuItem size="small" iconName="Mail" label="Send Receipts" onClick={() => choose(() => toastIds.current.push(toast({ type: 'success', message: `Receipts for ${plural(count)} sent.` })))} />
-          <MenuItem size="small" iconName="Check" label="Mark as Paid" onClick={() => choose(markPaid)} />
+          <MenuItem size="small" icon={Mail} label="Send Receipts" onClick={() => choose(() => toastIds.current.push(toast({ type: 'success', message: `Receipts for ${plural(count)} sent.` })))} />
+          <MenuItem size="small" icon={Check} label="Mark as Paid" onClick={() => choose(markPaid)} />
         </Menu>
       </Popover>
 

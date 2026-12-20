@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Bot } from 'lucide-react';
+import { Bot, Paperclip } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import Tag from '../../components/tag';
@@ -156,7 +156,7 @@ export default function MessageComposerWithTools() {
     // The Composer keeps Send while the agent works, so a message to people still goes. Stop is on the agent's row.
     above={file ? <FileChip name={file.name} kind={file.kind} meta={file.size} onRemove={removeFile}/> : undefined} tools={<>
               <Tooltip title="Attach files">
-                <IconButton color="iconOnly" state="enabled" size="small" iconName="Paperclip" ariaLabel="Attach files" onClick={attach}/>
+                <IconButton color="iconOnly" state="enabled" size="small" icon={Paperclip} ariaLabel="Attach files" onClick={attach}/>
               </Tooltip>
               <Tooltip title="Mention the agent">
                 <IconButton color="iconOnly" state={mentionAgent ? 'selected' : 'enabled'} size="small" icon={Bot} ariaLabel="Mention the agent" aria-pressed={mentionAgent} onClick={() => setMentionAgent((on) => !on)}/>

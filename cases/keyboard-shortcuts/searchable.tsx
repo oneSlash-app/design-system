@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { BookOpen, CircleHelp, Keyboard, Search } from 'lucide-react';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -146,7 +147,7 @@ export default function KeyboardShortcutsSearchable() {
               color="iconOnly"
               state={menuOpen ? 'selected' : 'enabled'}
               size="small"
-              iconName="CircleHelp"
+              icon={CircleHelp}
               ariaLabel="Help"
               aria-haspopup="menu"
               aria-expanded={menuOpen}
@@ -164,11 +165,11 @@ export default function KeyboardShortcutsSearchable() {
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label="Help" width={260}>
           {/* A real app opens its help pages here. */}
-          <MenuItem size="small" iconName="BookOpen" label="Help Center" onClick={() => setMenuOpen(false)} />
+          <MenuItem size="small" icon={BookOpen} label="Help Center" onClick={() => setMenuOpen(false)} />
           {/* The item shows the keys, so a person learns them from the menu. */}
           <MenuItem
             size="small"
-            iconName="Keyboard"
+            icon={Keyboard}
             label="Keyboard Shortcuts"
             tag={{ label: mac ? 'Cmd+/' : 'Ctrl+/', variant: 'textOnly' }}
             // A screen reader hears the keys with the item. useHotkey takes either one on any system.
@@ -211,7 +212,7 @@ export default function KeyboardShortcutsSearchable() {
             // The case 'Empty search' says what to show: the words searched for, and a way to clear them.
             <EmptyBox
               size="small"
-              icon="Search"
+              icon={Search}
               text={`No shortcuts match "${query.trim()}"`}
               secondText="Search for an action, such as send, or a key, such as Enter."
               action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch} />}

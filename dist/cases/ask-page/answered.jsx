@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Bot, ListChecks, MessageSquare, Plug } from 'lucide-react';
+import { BookmarkPlus, BookOpen, Bot, ChevronDown, FileText, House, ListChecks, MessageCircle, MessageSquare, Plug } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import AppShell from '../../components/appShell';
 import Navigation from '../../components/navigation';
@@ -51,10 +51,10 @@ const kindsTag = `From ${sources.map((s) => kinds[s.kind].label).filter((l, i, l
 // The places. A real app lets each link go to its page.
 const sidebar = (<Navigation aria-label="Main">
     {[
-        ['Home', 'House', '/'],
-        ['Ask', 'MessageCircle', '/ask'],
-        ['Docs', 'BookOpen', '/docs'],
-    ].map(([label, icon, href]) => (<MenuItem key={href} size="small" label={label} iconName={icon} href={href} isSelected={href === '/ask'} aria-current={href === '/ask' ? 'page' : undefined} onClick={(event) => event.preventDefault()}/>))}
+        { label: 'Home', icon: House, href: '/' },
+        { label: 'Ask', icon: MessageCircle, href: '/ask' },
+        { label: 'Docs', icon: BookOpen, href: '/docs' },
+    ].map(({ label, icon, href }) => (<MenuItem key={href} size="small" label={label} icon={icon} href={href} isSelected={href === '/ask'} aria-current={href === '/ask' ? 'page' : undefined} onClick={(event) => event.preventDefault()}/>))}
   </Navigation>);
 export default function AskPageAnswered() {
     const [navOpen, setNavOpen] = useState(false);
@@ -144,7 +144,7 @@ export default function AskPageAnswered() {
       <Stack gap="large">
         <TitleBar title="Ask" actions={
         // The label is the scope. The chevron says it opens a menu.
-        <Button size="small" type="tertiary" state={open ? 'selected' : 'enabled'} label={label} actionIcon="ChevronDown" aria-label={`${label}, change where ${agentName} looks`} aria-haspopup="menu" aria-expanded={open} onClickButton={(e) => {
+        <Button size="small" type="tertiary" state={open ? 'selected' : 'enabled'} label={label} actionIcon={ChevronDown} aria-label={`${label}, change where ${agentName} looks`} aria-haspopup="menu" aria-expanded={open} onClickButton={(e) => {
                 setAnchor(e.currentTarget);
                 setOpen((o) => !o);
             }}/>}/>
@@ -167,7 +167,7 @@ export default function AskPageAnswered() {
                   {sources.map((s) => (<SourceCard key={s.href} icon={kinds[s.kind].icon} title={s.title} meta={`${kinds[s.kind].label} · ${s.where}`} href={s.href}/>))}
                 </Grid>
                 <Cluster>
-                  {saved ? (<Button ref={openButton} size="small" type="tertiary" state="enabled" label="Open in Docs" decoIcon="FileText" href="/docs/press-kit-owner"/>) : (<Button size="small" type="secondary" state="enabled" label="Save to Docs" decoIcon="BookmarkPlus" loading={saving} onClickButton={saveToDocs}/>)}
+                  {saved ? (<Button ref={openButton} size="small" type="tertiary" state="enabled" label="Open in Docs" decoIcon={FileText} href="/docs/press-kit-owner"/>) : (<Button size="small" type="secondary" state="enabled" label="Save to Docs" decoIcon={BookmarkPlus} loading={saving} onClickButton={saveToDocs}/>)}
                 </Cluster>
               </Stack>}>
             <Markdown id="ask-page-answered-answer" text={answer} headingLevel={3}/>

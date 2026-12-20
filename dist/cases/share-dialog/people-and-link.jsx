@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Share2 } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
@@ -167,7 +168,7 @@ export default function ShareDialogPeopleAndLink() {
       <Stack gap="large">
         <Cluster justify="between">
           <Heading level={1} size="h5">Q3 report</Heading>
-          <Button size="small" type="secondary" state="enabled" label="Share" decoIcon="Share2" onClickButton={handleOpen}/>
+          <Button size="small" type="secondary" state="enabled" label="Share" decoIcon={Share2} onClickButton={handleOpen}/>
         </Cluster>
         <Paragraph measure="none">Revenue, new accounts and churn for July to September.</Paragraph>
       </Stack>

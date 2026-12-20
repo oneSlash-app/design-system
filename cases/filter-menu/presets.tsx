@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { ListFilter } from 'lucide-react';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import IconButton from '../../components/iconButton';
@@ -48,7 +49,7 @@ export default function FilterMenuPresets() {
               color={value === 'all' ? 'iconOnly' : 'secondary'}
               state={open ? 'selected' : 'enabled'}
               size="small"
-              iconName="ListFilter"
+              icon={ListFilter}
               ariaLabel={`Filter by date: ${current.current}`}
               aria-haspopup="menu"
               aria-expanded={open}

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Bot } from 'lucide-react';
+import { Bot, Check, Copy, RefreshCw, ThumbsDown, ThumbsUp } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import Tag from '../../components/tag';
@@ -196,17 +196,17 @@ export default function ReplyFeedbackThumbs() {
                 // One reply is on screen, so 'reply' is enough in the names. With several, each name says which reply.
                 <Cluster gap="small">
                   <Tooltip title="Mark as helpful">
-                    <IconButton color="iconOnly" state={thumb === 'up' ? 'selected' : 'enabled'} size="small" iconName="ThumbsUp" ariaLabel="Mark reply as helpful" aria-pressed={thumb === 'up'} onClick={() => mark('up')} />
+                    <IconButton color="iconOnly" state={thumb === 'up' ? 'selected' : 'enabled'} size="small" icon={ThumbsUp} ariaLabel="Mark reply as helpful" aria-pressed={thumb === 'up'} onClick={() => mark('up')} />
                   </Tooltip>
                   <Tooltip title="Mark as not helpful">
-                    <IconButton color="iconOnly" state={thumb === 'down' ? 'selected' : 'enabled'} size="small" iconName="ThumbsDown" ariaLabel="Mark reply as not helpful" aria-pressed={thumb === 'down'} onClick={() => mark('down')} />
+                    <IconButton color="iconOnly" state={thumb === 'down' ? 'selected' : 'enabled'} size="small" icon={ThumbsDown} ariaLabel="Mark reply as not helpful" aria-pressed={thumb === 'down'} onClick={() => mark('down')} />
                   </Tooltip>
                   <Tooltip title={copied ? 'Copied' : 'Copy'}>
-                    <IconButton color="iconOnly" state="enabled" size="small" iconName={copied ? 'Check' : 'Copy'} ariaLabel={copied ? 'Copied' : 'Copy reply'} onClick={copy} />
+                    <IconButton color="iconOnly" state="enabled" size="small" icon={copied ? Check : Copy} ariaLabel={copied ? 'Copied' : 'Copy reply'} onClick={copy} />
                   </Tooltip>
                   {/* Only on the latest reply. */}
                   <Tooltip title="Regenerate">
-                    <IconButton ref={regenerateButton} color="iconOnly" state="enabled" size="small" iconName="RefreshCw" ariaLabel="Regenerate reply" onClick={regenerate} />
+                    <IconButton ref={regenerateButton} color="iconOnly" state="enabled" size="small" icon={RefreshCw} ariaLabel="Regenerate reply" onClick={regenerate} />
                   </Tooltip>
                   {/* A real app wraps the thanks in a polite live region. */}
                   {thanks && <Paragraph size="caption" tone="secondary" measure="none">Thanks. This helps the agent improve.</Paragraph>}

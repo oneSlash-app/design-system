@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, Folder, FolderInput, FolderMinus } from 'lucide-react';
 import PageShell from '../../components/pageShell';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -16,10 +17,10 @@ import { SettingsLayout } from '../../components/settingsSection';
 import { Cluster, Stack } from '../../components/layout';
 // The places in the sidebar. 'No Folder' holds what is in none, and a row dropped on it leaves its folder.
 const places = [
-    { id: null, name: 'No Folder', icon: 'FolderMinus' },
-    { id: 'design', name: 'Design', icon: 'Folder' },
-    { id: 'finance', name: 'Finance', icon: 'Folder' },
-    { id: 'marketing', name: 'Marketing', icon: 'Folder' },
+    { id: null, name: 'No Folder', icon: FolderMinus },
+    { id: 'design', name: 'Design', icon: Folder },
+    { id: 'finance', name: 'Finance', icon: Folder },
+    { id: 'marketing', name: 'Marketing', icon: Folder },
 ];
 // A real app reads these from the server.
 const firstReports = [
@@ -90,7 +91,7 @@ export default function MoveToFolderDrop() {
     // Each folder takes a dropped row of the list, and nothing else: a dragged file or selected text shows no drop state.
     // While a row is over a folder, the folder shows the selected fill and an outline.
     const sidebar = (<Navigation aria-label="Folders">
-      {places.map((p) => (<MenuItem key={p.name} id={`move-to-folder-drop-place-${p.id ?? 'none'}`} size="small" iconName={p.icon} label={p.name} href={`/reports/${p.id ?? 'no-folder'}`} isSelected={p.id === placeId} aria-current={p.id === placeId ? 'page' : undefined} onDropItem={(id) => moveTo(id, p.id)} onClick={(event) => {
+      {places.map((p) => (<MenuItem key={p.name} id={`move-to-folder-drop-place-${p.id ?? 'none'}`} size="small" icon={p.icon} label={p.name} href={`/reports/${p.id ?? 'no-folder'}`} isSelected={p.id === placeId} aria-current={p.id === placeId ? 'page' : undefined} onDropItem={(id) => moveTo(id, p.id)} onClick={(event) => {
                 // A real app lets the link go to its page. The example keeps the choice in state.
                 event.preventDefault();
                 openPlace(p.id);
@@ -99,7 +100,7 @@ export default function MoveToFolderDrop() {
     return (<PageShell>
       <Stack gap="xlarge">
         <Heading level={1} size="h5">Reports</Heading>
-        <SettingsLayout nav={sidebar} showContent={showList} back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Folders" onClickButton={() => setShowList(false)}/>}>
+        <SettingsLayout nav={sidebar} showContent={showList} back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Folders" onClickButton={() => setShowList(false)}/>}>
           <Heading level={2} size="h6">{placeName(placeId)}</Heading>
           {/* The line stays until the next move or until the person leaves. It has no timer, and only the newest move has one. */}
           {moved && movedReport && (<Surface tone="panel" padding="small" align="start">
@@ -119,7 +120,7 @@ export default function MoveToFolderDrop() {
                   <Cluster justify="between">
                     <Heading level={3} size="subtitle1">{open.name}</Heading>
                     {/* A drop needs a pointer, so the menu is here too. Its name starts with the visible label and names the report. */}
-                    <Button ref={moveButton} size="small" type="secondary" state={menuOpen ? 'selected' : 'enabled'} label="Move to" decoIcon="FolderInput" aria-label={`Move to a folder: ${open.name}`} aria-haspopup="menu" aria-expanded={menuOpen} onClickButton={(e) => {
+                    <Button ref={moveButton} size="small" type="secondary" state={menuOpen ? 'selected' : 'enabled'} label="Move to" decoIcon={FolderInput} aria-label={`Move to a folder: ${open.name}`} aria-haspopup="menu" aria-expanded={menuOpen} onClickButton={(e) => {
                 setMenuAnchor(e.currentTarget);
                 setMenuOpen((o) => !o);
             }}/>
@@ -134,9 +135,9 @@ export default function MoveToFolderDrop() {
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         {/* A menu of choices: each folder is a `menuitemradio`, and the one the report is in is checked. 'No Folder' is first. */}
         <Menu navigable aria-label={open ? `Move ${open.name} to` : 'Move to'} width={200}>
-          <MenuItem size="small" iconName={places[0].icon} label={places[0].name} role="menuitemradio" isSelected={open?.folder === null} onClick={() => choose(null)}/>
+          <MenuItem size="small" icon={places[0].icon} label={places[0].name} role="menuitemradio" isSelected={open?.folder === null} onClick={() => choose(null)}/>
           <Line />
-          {places.slice(1).map((p) => (<MenuItem key={p.name} size="small" iconName={p.icon} label={p.name} role="menuitemradio" isSelected={open?.folder === p.id} onClick={() => choose(p.id)}/>))}
+          {places.slice(1).map((p) => (<MenuItem key={p.name} size="small" icon={p.icon} label={p.name} role="menuitemradio" isSelected={open?.folder === p.id} onClick={() => choose(p.id)}/>))}
         </Menu>
       </Popover>
     </PageShell>);

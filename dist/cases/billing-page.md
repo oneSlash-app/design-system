@@ -44,6 +44,7 @@ Uses: `Alert`, `Button`, `Center`, `Cluster`, `Heading`, `Link`, `Modal`, `Parag
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import Modal from 'oneslash-design-system/components/modal';
 import Alert from 'oneslash-design-system/components/alert';
 import Surface from 'oneslash-design-system/components/surface';
@@ -148,7 +149,7 @@ export default function BillingPageSelfServe() {
               </Stack>
               {isAdmin && (
                 // A real app hands off to its payment provider's own page here. The page never takes card details.
-                <Button size="small" type="tertiary" state="enabled" label="Update" aria-label="Update Visa ending in 4821, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
+                <Button size="small" type="tertiary" state="enabled" label="Update" aria-label="Update Visa ending in 4821, opens in a new tab" actionIcon={ExternalLink} href="https://acme.example/billing/payment-method" openInNewTab />
               )}
             </Cluster>
           </Surface>
@@ -172,7 +173,7 @@ export default function BillingPageSelfServe() {
                 <TableCell><Tag variant="textOnly" size="small" label={inv.status} /></TableCell>
                 <TableCell width="130px">
                   {/* A real app links to the file on its own server. */}
-                  <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={`Download ${inv.kind === 'refund' ? 'refund' : 'invoice'} for ${inv.date}, opens in a new tab`} actionIcon="ExternalLink" href={`https://acme.example/invoices/${inv.id}.pdf`} openInNewTab />
+                  <Button size="small" type="tertiary" state="enabled" label="Download" aria-label={`Download ${inv.kind === 'refund' ? 'refund' : 'invoice'} for ${inv.date}, opens in a new tab`} actionIcon={ExternalLink} href={`https://acme.example/invoices/${inv.id}.pdf`} openInNewTab />
                 </TableCell>
               </TableRow>
             ))}
@@ -258,6 +259,7 @@ Uses: `Button`, `Center`, `Cluster`, `EmptyBox`, `Heading`, `Modal`, `Paragraph`
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import Modal from 'oneslash-design-system/components/modal';
 import Surface from 'oneslash-design-system/components/surface';
 import Heading from 'oneslash-design-system/components/heading';
@@ -352,7 +354,7 @@ export default function BillingPageTrial() {
               <Button size="small" type="tertiary" state="enabled" label="End Trial" onClickButton={() => setConfirmOpen(true)} />
             ) : (
               // A real app hands off to its payment provider's own page here. The page never takes card details.
-              <Button size="small" type="primary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
+              <Button size="small" type="primary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon={ExternalLink} href="https://acme.example/billing/payment-method" openInNewTab />
             )}
           </Cluster>
         </SettingsSection>
@@ -372,7 +374,7 @@ export default function BillingPageTrial() {
                   <Paragraph tone="secondary" size="body2" measure="none">Expires 08/28</Paragraph>
                 </Stack>
                 {/* A real app hands off to its payment provider's own page here. */}
-                <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={`Update ${card}, opens in a new tab`} actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
+                <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={`Update ${card}, opens in a new tab`} actionIcon={ExternalLink} href="https://acme.example/billing/payment-method" openInNewTab />
               </Cluster>
             </Surface>
           ) : (

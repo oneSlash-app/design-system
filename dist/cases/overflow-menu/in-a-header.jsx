@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Copy, Ellipsis, Link as LinkIcon, Trash2 } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Modal from '../../components/modal';
 import Surface from '../../components/surface';
@@ -106,18 +107,18 @@ export default function OverflowMenuInAHeader() {
           <Cluster justify="between">
             <Heading level={1} size="h5">Q3 report</Heading>
             <Tooltip title="More">
-              <IconButton ref={moreButton} color="iconOnly" state={open ? 'selected' : 'enabled'} size="small" iconName="Ellipsis" ariaLabel="More actions for Q3 report" aria-haspopup="menu" aria-expanded={open} onClick={(e) => toggle(e.currentTarget)}/>
+              <IconButton ref={moreButton} color="iconOnly" state={open ? 'selected' : 'enabled'} size="small" icon={Ellipsis} ariaLabel="More actions for Q3 report" aria-haspopup="menu" aria-expanded={open} onClick={(e) => toggle(e.currentTarget)}/>
             </Tooltip>
           </Cluster>
           <Paragraph tone="secondary" size="body2" measure="none">12 tasks. Updated 2 days ago by Dana Lee.</Paragraph>
         </Stack>)}
       <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>
         <Menu navigable aria-label="Actions for Q3 report" width={200}>
-          <MenuItem size="small" iconName="Copy" label="Duplicate" onClick={duplicate}/>
-          <MenuItem size="small" iconName="Link" label="Copy Link" onClick={copyLink}/>
+          <MenuItem size="small" icon={Copy} label="Duplicate" onClick={duplicate}/>
+          <MenuItem size="small" icon={LinkIcon} label="Copy Link" onClick={copyLink}/>
           <Line />
           {/* Delete is last, and danger. */}
-          <MenuItem size="small" color="danger" iconName="Trash2" label="Delete" onClick={askToDelete}/>
+          <MenuItem size="small" color="danger" icon={Trash2} label="Delete" onClick={askToDelete}/>
         </Menu>
       </Popover>
       {/* The page is not a row in a list, so the confirm is a small Modal, as the case 'Delete confirm' says. */}

@@ -31,6 +31,7 @@ Uses: `Center`, `Cluster`, `Composer`, `EmptyBox`, `Heading`, `Message`, `Paragr
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { MessageCircle } from 'lucide-react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
 import TimeStamp from 'oneslash-design-system/components/timeStamp';
@@ -88,7 +89,7 @@ export default function ConversationStartersChips() {
         {thread.length === 0 ? (
           <EmptyBox
             size="large"
-            icon="MessageCircle"
+            icon={MessageCircle}
             text="No messages yet"
             secondText={`Ask ${agentName} about the launch, or start with one of these.`}
             action={
@@ -139,6 +140,7 @@ Uses: `Center`, `Composer`, `EmptyBox`, `Heading`, `Message`, `Paragraph`, `Stac
 ```tsx
 'use client';
 import { useState } from 'react';
+import { MessageCircle } from 'lucide-react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
 import TimeStamp from 'oneslash-design-system/components/timeStamp';
@@ -171,7 +173,7 @@ export default function ConversationStartersNone() {
           // A thread between people: no starters, and secondText says what to do.
           <EmptyBox
             size="large"
-            icon="MessageCircle"
+            icon={MessageCircle}
             text="No messages yet"
             secondText="Send the first message to the team in Launch plan."
           />

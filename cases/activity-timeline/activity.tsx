@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
+import { History as HistoryIcon, ListChecks } from 'lucide-react';
 import AppShell from '../../components/appShell';
 import SidePane, { type SidePaneHandle } from '../../components/sidePane';
 import Navigation from '../../components/navigation';
@@ -29,7 +30,7 @@ const sidebar = (
     <MenuItem
       size="small"
       label="Tasks"
-      iconName="ListChecks"
+      icon={ListChecks}
       href="/tasks"
       isSelected
       aria-current="page"
@@ -68,7 +69,7 @@ export default function ActivityTimelineActivity() {
                 color="iconOnly"
                 state={open ? 'selected' : 'enabled'}
                 size="medium"
-                iconName="History"
+                icon={HistoryIcon}
                 ariaLabel={`Show the history of ${task}`}
                 aria-expanded={open}
                 onClick={() => (open ? pane.current?.focus() : setOpen(true))}

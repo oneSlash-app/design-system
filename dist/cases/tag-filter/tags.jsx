@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Ellipsis, Pencil, Plus, Tag as TagIcon, Trash2 } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
@@ -175,22 +176,22 @@ export default function TagFilterTags() {
             {tags.map((t) => (<Tag key={t.id} variant="contained" size="medium" label={t.name} state={t.id === selected ? 'selected' : 'enabled'} onClick={() => setSelected(t.id)}/>))}
             {/* One More button, for the tag that is selected, so the row has one extra stop and not one per tag. */}
             {tag && (<Tooltip title="More">
-                <IconButton ref={moreButton} color="iconOnly" state={menuOpen ? 'selected' : 'enabled'} size="small" iconName="Ellipsis" ariaLabel={`More actions for tag ${tag.name}`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={(e) => openMenu(e.currentTarget)}/>
+                <IconButton ref={moreButton} color="iconOnly" state={menuOpen ? 'selected' : 'enabled'} size="small" icon={Ellipsis} ariaLabel={`More actions for tag ${tag.name}`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={(e) => openMenu(e.currentTarget)}/>
               </Tooltip>)}
-            <Button ref={addButton} size="small" type="tertiary" state="enabled" label="Add Tag" decoIcon="Plus" onClickButton={() => startEditing('add')}/>
+            <Button ref={addButton} size="small" type="tertiary" state="enabled" label="Add Tag" decoIcon={Plus} onClickButton={() => startEditing('add')}/>
           </Cluster>)}
         {shown.length > 0 ? (<TableContainer>
             {shown.map((i) => (<TableRow key={i.id}>
                 <TableCell>{i.title}</TableCell>
                 <TableCell width="120px">{nameOf(i.tagId)}</TableCell>
               </TableRow>))}
-          </TableContainer>) : (<EmptyBox size="small" icon="Tag" text={`No items tagged '${tag?.name}'`} secondText="Items you tag appear here."/>)}
+          </TableContainer>) : (<EmptyBox size="small" icon={TagIcon} text={`No items tagged '${tag?.name}'`} secondText="Items you tag appear here."/>)}
       </Stack>
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label="Tag actions" width={180}>
-          <MenuItem size="small" iconName="Pencil" label="Rename" onClick={rename}/>
+          <MenuItem size="small" icon={Pencil} label="Rename" onClick={rename}/>
           {/* Delete is last, and danger. */}
-          <MenuItem size="small" color="danger" iconName="Trash2" label="Delete" onClick={askToDelete}/>
+          <MenuItem size="small" color="danger" icon={Trash2} label="Delete" onClick={askToDelete}/>
         </Menu>
       </Popover>
       <Modal isOpen={confirming} size="small" title="Delete Tag" onClose={keepTag} actions={<>

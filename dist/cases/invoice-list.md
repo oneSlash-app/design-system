@@ -39,6 +39,7 @@ Uses: `Button`, `Center`, `EmptyBox`, `Heading`, `Pagination`, `Stack`, `TableCe
 ```tsx
 'use client';
 import { useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import Heading from 'oneslash-design-system/components/heading';
 import Button from 'oneslash-design-system/components/button';
 import Tag from 'oneslash-design-system/components/tag';
@@ -120,7 +121,7 @@ export default function InvoiceListTable() {
                       state="enabled"
                       label="Download"
                       aria-label={`Download ${inv.kind === 'refund' ? 'refund' : 'invoice'} for ${inv.date}, opens in a new tab`}
-                      actionIcon="ExternalLink"
+                      actionIcon={ExternalLink}
                       href={`https://acme.example/invoices/${inv.id}.pdf`}
                       openInNewTab
                     />
@@ -147,6 +148,7 @@ Uses: `Button`, `Center`, `Heading`, `Paragraph`, `Stack`, `TableCell`, `TableCo
 ```tsx
 'use client';
 import { useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Button from 'oneslash-design-system/components/button';
@@ -235,7 +237,7 @@ export default function InvoiceListWithUpcoming() {
                   state="enabled"
                   label="Download"
                   aria-label={`Download invoice for ${inv.date}, opens in a new tab`}
-                  actionIcon="ExternalLink"
+                  actionIcon={ExternalLink}
                   href={`https://acme.example/invoices/${inv.id}.pdf`}
                   openInNewTab
                 />

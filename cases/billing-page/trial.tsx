@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import Modal from '../../components/modal';
 import Surface from '../../components/surface';
 import Heading from '../../components/heading';
@@ -94,7 +95,7 @@ export default function BillingPageTrial() {
               <Button size="small" type="tertiary" state="enabled" label="End Trial" onClickButton={() => setConfirmOpen(true)} />
             ) : (
               // A real app hands off to its payment provider's own page here. The page never takes card details.
-              <Button size="small" type="primary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
+              <Button size="small" type="primary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon={ExternalLink} href="https://acme.example/billing/payment-method" openInNewTab />
             )}
           </Cluster>
         </SettingsSection>
@@ -114,7 +115,7 @@ export default function BillingPageTrial() {
                   <Paragraph tone="secondary" size="body2" measure="none">Expires 08/28</Paragraph>
                 </Stack>
                 {/* A real app hands off to its payment provider's own page here. */}
-                <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={`Update ${card}, opens in a new tab`} actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
+                <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={`Update ${card}, opens in a new tab`} actionIcon={ExternalLink} href="https://acme.example/billing/payment-method" openInNewTab />
               </Cluster>
             </Surface>
           ) : (

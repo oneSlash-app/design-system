@@ -28,6 +28,7 @@ Uses: `Button`, `EmptyBox`, `Heading`, `List`, `Stack`, `Surface`
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { CloudOff } from 'lucide-react';
 import Surface from 'oneslash-design-system/components/surface';
 import Heading from 'oneslash-design-system/components/heading';
 import EmptyBox from 'oneslash-design-system/components/emptyBox';
@@ -66,7 +67,7 @@ export default function LoadFailureRegion() {
         <Surface minHeight="tall" align="center">
           <EmptyBox
             size="large"
-            icon="CloudOff"
+            icon={CloudOff}
             text="Could not load projects"
             secondText="Check your connection and try again."
             action={<Button size="medium" type="primary" state="enabled" label="Try Again" loading={loading} onClickButton={handleTryAgain} />}

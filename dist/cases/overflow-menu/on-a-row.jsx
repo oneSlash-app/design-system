@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Copy, Ellipsis, Link as LinkIcon, Trash2 } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -155,7 +156,7 @@ export default function OverflowMenuOnARow() {
                         <Button size="small" type="primary" color="danger" state="enabled" label="Delete" aria-label={`Delete ${r.name}`} loading={deleting} onClickButton={confirmDelete}/>
                       </Cluster>) : (<Cluster justify="end">
                         <Tooltip title="More">
-                          <IconButton ref={(el) => { moreButtons.current[r.id] = el; }} color="iconOnly" state={menuOpen && menuRow?.id === r.id ? 'selected' : 'enabled'} size="small" iconName="Ellipsis" ariaLabel={`More actions for ${r.name}`} aria-haspopup="menu" aria-expanded={menuOpen && menuRow?.id === r.id} onClick={(e) => openMenu(r, e.currentTarget)}/>
+                          <IconButton ref={(el) => { moreButtons.current[r.id] = el; }} color="iconOnly" state={menuOpen && menuRow?.id === r.id ? 'selected' : 'enabled'} size="small" icon={Ellipsis} ariaLabel={`More actions for ${r.name}`} aria-haspopup="menu" aria-expanded={menuOpen && menuRow?.id === r.id} onClick={(e) => openMenu(r, e.currentTarget)}/>
                         </Tooltip>
                       </Cluster>)}
                   </TableCell>
@@ -165,11 +166,11 @@ export default function OverflowMenuOnARow() {
       </Stack>
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label={menuRow ? `Actions for ${menuRow.name}` : 'Report actions'} width={200}>
-          <MenuItem size="small" iconName="Copy" label="Duplicate" onClick={() => choose(duplicate)}/>
-          <MenuItem size="small" iconName="Link" label="Copy Link" onClick={() => choose(copyLink)}/>
+          <MenuItem size="small" icon={Copy} label="Duplicate" onClick={() => choose(duplicate)}/>
+          <MenuItem size="small" icon={LinkIcon} label="Copy Link" onClick={() => choose(copyLink)}/>
           <Line />
           {/* Delete is last, and danger. */}
-          <MenuItem size="small" color="danger" iconName="Trash2" label="Delete" onClick={() => choose(askToDelete)}/>
+          <MenuItem size="small" color="danger" icon={Trash2} label="Delete" onClick={() => choose(askToDelete)}/>
         </Menu>
       </Popover>
     </Center>);

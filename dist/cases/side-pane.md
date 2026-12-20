@@ -37,6 +37,7 @@ Uses: `AppShell`, `Cluster`, `IconButton`, `MenuItem`, `Navigation`, `Navigation
 ```tsx
 'use client';
 import { useRef, useState } from 'react';
+import { Files, FileText, Globe, Inbox, ListChecks, Smartphone, Users, type LucideIcon } from 'lucide-react';
 import AppShell from 'oneslash-design-system/components/appShell';
 import SidePane, { type SidePaneHandle } from 'oneslash-design-system/components/sidePane';
 import TitleBar from 'oneslash-design-system/components/titleBar';
@@ -57,14 +58,14 @@ const members = [
 ];
 
 const places = [
-  { id: 'inbox', label: 'Inbox', icon: 'Inbox' },
-  { id: 'tasks', label: 'Tasks', icon: 'ListChecks' },
-  { id: 'files', label: 'Files', icon: 'Files' },
+  { id: 'inbox', label: 'Inbox', icon: Inbox },
+  { id: 'tasks', label: 'Tasks', icon: ListChecks },
+  { id: 'files', label: 'Files', icon: Files },
 ];
 // The projects the person made
 const projects = [
-  { id: 'website', label: 'Website', icon: 'Globe' },
-  { id: 'mobile-app', label: 'Mobile App', icon: 'Smartphone' },
+  { id: 'website', label: 'Website', icon: Globe },
+  { id: 'mobile-app', label: 'Mobile App', icon: Smartphone },
 ];
 
 export default function SidePaneBeside() {
@@ -79,14 +80,14 @@ export default function SidePaneBeside() {
   const place = [...places, ...projects].find((p) => p.id === placeId) ?? places[0];
 
   // Pressed again while its pane is open, the opener brings the pane forward instead of opening a second one.
-  function opener(id: PaneId, label: string, icon: 'Users' | 'FileText') {
+  function opener(id: PaneId, label: string, icon: LucideIcon) {
     return (
       <Tooltip title={label}>
         <IconButton
           color="iconOnly"
           state={open === id ? 'selected' : 'enabled'}
           size="medium"
-          iconName={icon}
+          icon={icon}
           ariaLabel={label}
           aria-expanded={open === id}
           onClick={() => (open === id ? pane.current?.focus() : setOpen(id))}
@@ -95,12 +96,12 @@ export default function SidePaneBeside() {
     );
   }
 
-  const row = (p: { id: string; label: string; icon: string }) => (
+  const row = (p: { id: string; label: string; icon: LucideIcon }) => (
     <MenuItem
       key={p.id}
       size="small"
       label={p.label}
-      iconName={p.icon}
+      icon={p.icon}
       href={`/${p.id}`}
       isSelected={p.id === place.id}
       aria-current={p.id === place.id ? 'page' : undefined}
@@ -156,7 +157,7 @@ export default function SidePaneBeside() {
       }
     >
       <Stack gap="large">
-        <TitleBar title="Launch plan" actions={<>{opener('members', 'Members', 'Users')}{opener('brief', 'Brief', 'FileText')}</>} />
+        <TitleBar title="Launch plan" actions={<>{opener('members', 'Members', Users)}{opener('brief', 'Brief', FileText)}</>} />
         <Paragraph tone="secondary" measure="none">Ben Carter is writing the announcement. Omar Reyes is waiting for the new screens.</Paragraph>
       </Stack>
     </AppShell>
@@ -173,6 +174,7 @@ Uses: `Button`, `Cluster`, `Drawer`, `PageShell`, `Paragraph`, `RadioGroup`, `St
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { UserPlus } from 'lucide-react';
 import Drawer from 'oneslash-design-system/components/drawer';
 import PageShell from 'oneslash-design-system/components/pageShell';
 import TitleBar from 'oneslash-design-system/components/titleBar';
@@ -218,7 +220,7 @@ export default function SidePaneOver() {
   return (
     <PageShell>
       <Stack gap="large">
-        <TitleBar title="Launch plan" actions={<Button size="medium" type="secondary" state="enabled" label="Assign" decoIcon="UserPlus" onClickButton={() => setOpen(true)} />} />
+        <TitleBar title="Launch plan" actions={<Button size="medium" type="secondary" state="enabled" label="Assign" decoIcon={UserPlus} onClickButton={() => setOpen(true)} />} />
         {/* The result shows here, where the person is looking, so there is no toast. */}
         <Paragraph tone="secondary" measure="none">{assigned ? `Assigned to ${assigned}.` : 'Nobody is assigned yet.'}</Paragraph>
       </Stack>

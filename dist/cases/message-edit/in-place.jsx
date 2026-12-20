@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Pencil } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
@@ -77,7 +78,7 @@ export default function MessageEditInPlace() {
                 <TimeStamp createdAt={mine.at} dateFormat="absolute" data="time"/>
                 {edited && <Paragraph size="caption" tone="secondary" measure="none">(edited)</Paragraph>}
               </>} actions={editing ? undefined : (<Tooltip title="Edit">
-                  <IconButton ref={editButton} color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Edit your message" onClick={startEditing}/>
+                  <IconButton ref={editButton} color="iconOnly" state="enabled" size="small" icon={Pencil} ariaLabel="Edit your message" onClick={startEditing}/>
                 </Tooltip>)}>
             {editing ? (
         // The body becomes a Composer in place. Enter saves and Escape cancels.

@@ -35,6 +35,7 @@ Uses: `AppShell`, `Button`, `Center`, `Cluster`, `Heading`, `Line`, `Menu`, `Men
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { CircleHelp, Globe, Inbox, LogOut, Plus, Send, Settings, Smartphone, type LucideIcon } from 'lucide-react';
 import AppShell from 'oneslash-design-system/components/appShell';
 import TitleBar from 'oneslash-design-system/components/titleBar';
 import Navigation, { NavigationGroup } from 'oneslash-design-system/components/navigation';
@@ -50,14 +51,14 @@ import Line from 'oneslash-design-system/components/line';
 import useHotkey from 'oneslash-design-system/components/useHotkey';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
-type Place = { id: string; label: string; icon: string; group: string; page: string; text: string };
+type Place = { id: string; label: string; icon: LucideIcon; group: string; page: string; text: string };
 
 // The places. The top bar on a phone names the place; the page's own title is the level 1 heading, so a phone never shows the same words twice.
 const places: Place[] = [
-  { id: 'inbox', label: 'Inbox', icon: 'Inbox', group: 'Mail', page: 'Unread messages', text: 'Ben Carter shared the launch plan. Omar Reyes asked for the new screens by Friday.' },
-  { id: 'sent', label: 'Sent', icon: 'Send', group: 'Mail', page: 'Sent this week', text: 'You sent 4 messages this week.' },
-  { id: 'website', label: 'Website', icon: 'Globe', group: 'Projects', page: 'Home page redesign', text: '12 tasks are open. The next review is on Thursday.' },
-  { id: 'mobile', label: 'Mobile App', icon: 'Smartphone', group: 'Projects', page: 'Version 2 release', text: '5 tasks are open. Dana Lee owns the release.' },
+  { id: 'inbox', label: 'Inbox', icon: Inbox, group: 'Mail', page: 'Unread messages', text: 'Ben Carter shared the launch plan. Omar Reyes asked for the new screens by Friday.' },
+  { id: 'sent', label: 'Sent', icon: Send, group: 'Mail', page: 'Sent this week', text: 'You sent 4 messages this week.' },
+  { id: 'website', label: 'Website', icon: Globe, group: 'Projects', page: 'Home page redesign', text: '12 tasks are open. The next review is on Thursday.' },
+  { id: 'mobile', label: 'Mobile App', icon: Smartphone, group: 'Projects', page: 'Version 2 release', text: '5 tasks are open. Dana Lee owns the release.' },
 ];
 
 const groups = ['Mail', 'Projects'];
@@ -138,7 +139,7 @@ export default function AppShellSidebar() {
               key={p.id}
               size="small"
               label={p.label}
-              iconName={p.icon}
+              icon={p.icon}
               href={`/${p.id}`}
               isSelected={p.id === place.id}
               aria-current={p.id === place.id ? 'page' : undefined}
@@ -173,10 +174,10 @@ export default function AppShellSidebar() {
       <Popover open={accountOpen} anchorEl={accountAnchor} onClose={() => setAccountOpen(false)} returnFocus>
         <Menu navigable aria-label="Account" width={200}>
           {/* A choice in a Popover does not close the phone menu: close it here. */}
-          <MenuItem size="small" iconName="Settings" label="Settings" onClick={() => { setAccountOpen(false); setNavOpen(false); }} />
-          <MenuItem size="small" iconName="CircleHelp" label="Help" onClick={() => { setAccountOpen(false); setNavOpen(false); }} />
+          <MenuItem size="small" icon={Settings} label="Settings" onClick={() => { setAccountOpen(false); setNavOpen(false); }} />
+          <MenuItem size="small" icon={CircleHelp} label="Help" onClick={() => { setAccountOpen(false); setNavOpen(false); }} />
           <Line />
-          <MenuItem size="small" iconName="LogOut" label="Log Out" onClick={() => { setAccountOpen(false); setConfirming(true); }} />
+          <MenuItem size="small" icon={LogOut} label="Log Out" onClick={() => { setAccountOpen(false); setConfirming(true); }} />
         </Menu>
       </Popover>
       <Modal
@@ -196,7 +197,7 @@ export default function AppShellSidebar() {
     </Navigation>
   );
 
-  const newMessage = <Button size="medium" type="primary" state="enabled" label="New Message" decoIcon="Plus" />;
+  const newMessage = <Button size="medium" type="primary" state="enabled" label="New Message" decoIcon={Plus} />;
 
   return (
     <AppShell title={place.label} navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar} sidebarHidden={hidden} onSidebarHiddenChange={setHidden}>
@@ -221,6 +222,7 @@ Uses: `Button`, `Center`, `Cluster`, `Heading`, `Line`, `Menu`, `MenuItem`, `Mod
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { CircleHelp, LogOut, Plus, Settings } from 'lucide-react';
 import TitleBar from 'oneslash-design-system/components/titleBar';
 import TabsContainer from 'oneslash-design-system/components/tabsContainer';
 import Tab from 'oneslash-design-system/components/tab';
@@ -336,7 +338,7 @@ export default function AppShellTopTabs() {
         {places.map((p) => (
           <TabPanel key={p.id} id={`app-shell-panel-${p.id}`} labelledBy={`app-shell-tab-${p.id}`} selected={p.id === place.id}>
             <Stack gap="large">
-              <TitleBar title={p.page} actions={<Button size="medium" type="primary" state="enabled" label="New Message" decoIcon="Plus" />} />
+              <TitleBar title={p.page} actions={<Button size="medium" type="primary" state="enabled" label="New Message" decoIcon={Plus} />} />
               <Paragraph tone="secondary" measure="none">{p.text}</Paragraph>
             </Stack>
           </TabPanel>
@@ -344,10 +346,10 @@ export default function AppShellTopTabs() {
       </Stack>
       <Popover open={accountOpen} anchorEl={accountAnchor} onClose={() => setAccountOpen(false)} returnFocus>
         <Menu navigable aria-label="Account" width={200}>
-          <MenuItem size="small" iconName="Settings" label="Settings" onClick={() => setAccountOpen(false)} />
-          <MenuItem size="small" iconName="CircleHelp" label="Help" onClick={() => setAccountOpen(false)} />
+          <MenuItem size="small" icon={Settings} label="Settings" onClick={() => setAccountOpen(false)} />
+          <MenuItem size="small" icon={CircleHelp} label="Help" onClick={() => setAccountOpen(false)} />
           <Line />
-          <MenuItem size="small" iconName="LogOut" label="Log Out" onClick={() => { setAccountOpen(false); setConfirming(true); }} />
+          <MenuItem size="small" icon={LogOut} label="Log Out" onClick={() => { setAccountOpen(false); setConfirming(true); }} />
         </Menu>
       </Popover>
       <Modal

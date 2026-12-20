@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
@@ -88,7 +89,7 @@ export default function InvoiceListWithUpcoming() {
                   state="enabled"
                   label="Download"
                   aria-label={`Download invoice for ${inv.date}, opens in a new tab`}
-                  actionIcon="ExternalLink"
+                  actionIcon={ExternalLink}
                   href={`https://acme.example/invoices/${inv.id}.pdf`}
                   openInNewTab
                 />

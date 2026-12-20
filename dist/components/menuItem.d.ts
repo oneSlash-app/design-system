@@ -1,9 +1,14 @@
 import React from 'react';
+import { type IconComponent, type IconSource } from './iconSlot';
 interface MenuItemProps {
     /** Renders the row as a link. The link has no `role`, so a navigable Menu's arrow keys skip it: use `onClick` items there. Ignored while `disabled`. */
     href?: string;
     iconName?: string;
-    icon?: React.ReactNode;
+    /**
+     * Wins over `iconName`. An icon component (`Pencil` from `lucide-react`) is sized and colored like a named
+     * icon, and only that icon is bundled. Any other node (e.g. a brand logo) is drawn as given.
+     */
+    icon?: React.ReactNode | IconComponent;
     userHandle?: string;
     userImgUrl?: string;
     label: string;
@@ -23,7 +28,7 @@ interface MenuItemProps {
         color?: 'default' | 'success' | 'warning' | 'error' | 'info';
         variant?: 'contained' | 'textOnly' | 'dot';
     };
-    iconRight?: string;
+    iconRight?: IconSource;
     rightAction?: React.ReactNode;
     /** ARIA role; Select passes 'option'. Defaults to 'menuitem'. Pass 'menuitemradio' for one current choice among several: `isSelected` then sets `aria-checked`. */
     role?: string;

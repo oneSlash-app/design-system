@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Bot } from 'lucide-react';
+import { Bot, ChevronDown, Download, Search } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import TitleBar from '../../components/titleBar';
 import Paragraph from '../../components/paragraph';
@@ -172,7 +172,7 @@ export default function AuditLogTable() {
         type={on ? 'secondary' : 'tertiary'}
         state={menuOpen && menu === which ? 'selected' : 'enabled'}
         label={label}
-        actionIcon="ChevronDown"
+        actionIcon={ChevronDown}
         aria-label={`${label}, ${does}`}
         aria-haspopup="menu"
         aria-expanded={menuOpen && menu === which}
@@ -196,7 +196,7 @@ export default function AuditLogTable() {
                 type="secondary"
                 state={found.length === 0 ? 'disabled' : 'enabled'}
                 label="Export CSV"
-                decoIcon="Download"
+                decoIcon={Download}
                 loading={exporting}
                 onClickButton={exportEvents}
               />
@@ -227,7 +227,7 @@ export default function AuditLogTable() {
           <Surface minHeight="tall" align="center">
             <EmptyBox
               size="large"
-              icon="Search"
+              icon={Search}
               text={`No events match ${parts.join(', ')}`}
               secondText="Choose another filter, or clear the filters."
               action={<Button size="medium" type="secondary" state="enabled" label="Clear Filters" onClickButton={clearFilters} />}

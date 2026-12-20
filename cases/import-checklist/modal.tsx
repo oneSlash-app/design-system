@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Download, FileCheck, Search } from 'lucide-react';
 import Modal from '../../components/modal';
 import Surface from '../../components/surface';
 import Heading from '../../components/heading';
@@ -96,7 +97,7 @@ export default function ImportChecklistModal() {
       <Stack gap="large">
         <Cluster>
           <Heading level={1} size="h5">Docs</Heading>
-          <Button size="small" type="secondary" state="enabled" label="Import Pages" decoIcon="Download" onClickButton={handleOpen} />
+          <Button size="small" type="secondary" state="enabled" label="Import Pages" decoIcon={Download} onClickButton={handleOpen} />
         </Cluster>
         {/* The imported pages show at the top of the list, so no toast is needed. */}
         <Surface padding="large">
@@ -118,7 +119,7 @@ export default function ImportChecklistModal() {
         }
       >
         {available.length === 0 ? (
-          <EmptyBox size="small" icon="FileCheck" text="No pages left to import" secondText="Every page in the Acme wiki is already in Docs." />
+          <EmptyBox size="small" icon={FileCheck} text="No pages left to import" secondText="Every page in the Acme wiki is already in Docs." />
         ) : (
           <>
             <TextField key={searchKey} autoFocus={searchKey > 0} id="import-checklist-search" label="Search pages" type="search" value={query} disabled={importing} onChange={(e) => setQuery(e.target.value)} />
@@ -140,7 +141,7 @@ export default function ImportChecklistModal() {
             ) : (
               <EmptyBox
                 size="small"
-                icon="Search"
+                icon={Search}
                 text={`No pages match "${words}"`}
                 secondText="Check the spelling, or search for fewer words."
                 action={<Button size="small" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch} />}

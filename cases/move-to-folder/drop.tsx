@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, Folder, FolderInput, FolderMinus, type LucideIcon } from 'lucide-react';
 import PageShell from '../../components/pageShell';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -21,11 +22,11 @@ type Move = { id: string; from: string | null; to: string | null };
 type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 
 // The places in the sidebar. 'No Folder' holds what is in none, and a row dropped on it leaves its folder.
-const places: { id: string | null; name: string; icon: string }[] = [
-  { id: null, name: 'No Folder', icon: 'FolderMinus' },
-  { id: 'design', name: 'Design', icon: 'Folder' },
-  { id: 'finance', name: 'Finance', icon: 'Folder' },
-  { id: 'marketing', name: 'Marketing', icon: 'Folder' },
+const places: { id: string | null; name: string; icon: LucideIcon }[] = [
+  { id: null, name: 'No Folder', icon: FolderMinus },
+  { id: 'design', name: 'Design', icon: Folder },
+  { id: 'finance', name: 'Finance', icon: Folder },
+  { id: 'marketing', name: 'Marketing', icon: Folder },
 ];
 
 // A real app reads these from the server.
@@ -109,7 +110,7 @@ export default function MoveToFolderDrop() {
           key={p.name}
           id={`move-to-folder-drop-place-${p.id ?? 'none'}`}
           size="small"
-          iconName={p.icon}
+          icon={p.icon}
           label={p.name}
           href={`/reports/${p.id ?? 'no-folder'}`}
           isSelected={p.id === placeId}
@@ -132,7 +133,7 @@ export default function MoveToFolderDrop() {
         <SettingsLayout
           nav={sidebar}
           showContent={showList}
-          back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Folders" onClickButton={() => setShowList(false)} />}
+          back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Folders" onClickButton={() => setShowList(false)} />}
         >
           <Heading level={2} size="h6">{placeName(placeId)}</Heading>
           {/* The line stays until the next move or until the person leaves. It has no timer, and only the newest move has one. */}
@@ -169,7 +170,7 @@ export default function MoveToFolderDrop() {
                       type="secondary"
                       state={menuOpen ? 'selected' : 'enabled'}
                       label="Move to"
-                      decoIcon="FolderInput"
+                      decoIcon={FolderInput}
                       aria-label={`Move to a folder: ${open.name}`}
                       aria-haspopup="menu"
                       aria-expanded={menuOpen}
@@ -192,10 +193,10 @@ export default function MoveToFolderDrop() {
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         {/* A menu of choices: each folder is a `menuitemradio`, and the one the report is in is checked. 'No Folder' is first. */}
         <Menu navigable aria-label={open ? `Move ${open.name} to` : 'Move to'} width={200}>
-          <MenuItem size="small" iconName={places[0].icon} label={places[0].name} role="menuitemradio" isSelected={open?.folder === null} onClick={() => choose(null)} />
+          <MenuItem size="small" icon={places[0].icon} label={places[0].name} role="menuitemradio" isSelected={open?.folder === null} onClick={() => choose(null)} />
           <Line />
           {places.slice(1).map((p) => (
-            <MenuItem key={p.name} size="small" iconName={p.icon} label={p.name} role="menuitemradio" isSelected={open?.folder === p.id} onClick={() => choose(p.id)} />
+            <MenuItem key={p.name} size="small" icon={p.icon} label={p.name} role="menuitemradio" isSelected={open?.folder === p.id} onClick={() => choose(p.id)} />
           ))}
         </Menu>
       </Popover>

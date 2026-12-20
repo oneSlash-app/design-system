@@ -41,6 +41,7 @@ Uses: `AppShell`, `IconButton`, `MenuItem`, `Navigation`, `Paragraph`, `SidePane
 ```tsx
 'use client';
 import { useRef, useState } from 'react';
+import { History as HistoryIcon, ListChecks } from 'lucide-react';
 import AppShell from 'oneslash-design-system/components/appShell';
 import SidePane, { type SidePaneHandle } from 'oneslash-design-system/components/sidePane';
 import Navigation from 'oneslash-design-system/components/navigation';
@@ -70,7 +71,7 @@ const sidebar = (
     <MenuItem
       size="small"
       label="Tasks"
-      iconName="ListChecks"
+      icon={ListChecks}
       href="/tasks"
       isSelected
       aria-current="page"
@@ -109,7 +110,7 @@ export default function ActivityTimelineActivity() {
                 color="iconOnly"
                 state={open ? 'selected' : 'enabled'}
                 size="medium"
-                iconName="History"
+                icon={HistoryIcon}
                 ariaLabel={`Show the history of ${task}`}
                 aria-expanded={open}
                 onClick={() => (open ? pane.current?.focus() : setOpen(true))}
@@ -133,6 +134,7 @@ Uses: `Alert`, `AppShell`, `Button`, `Cluster`, `Heading`, `IconButton`, `Line`,
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { History as HistoryIcon, ListChecks } from 'lucide-react';
 import AppShell from 'oneslash-design-system/components/appShell';
 import SidePane, { type SidePaneHandle } from 'oneslash-design-system/components/sidePane';
 import Navigation from 'oneslash-design-system/components/navigation';
@@ -177,7 +179,7 @@ const sidebar = (
     <MenuItem
       size="small"
       label="Tasks"
-      iconName="ListChecks"
+      icon={ListChecks}
       href="/tasks"
       isSelected
       aria-current="page"
@@ -283,7 +285,7 @@ export default function ActivityTimelineVersions() {
                 color="iconOnly"
                 state={open ? 'selected' : 'enabled'}
                 size="medium"
-                iconName="History"
+                icon={HistoryIcon}
                 ariaLabel={`Show the history of ${task}`}
                 aria-expanded={open}
                 onClick={() => (open ? pane.current?.focus() : setOpen(true))}

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { MessageCircle } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
@@ -23,7 +24,7 @@ export default function ConversationStartersNone() {
         <Heading level={1} size="h5">Launch plan</Heading>
         {thread.length === 0 ? (
         // A thread between people: no starters, and secondText says what to do.
-        <EmptyBox size="large" icon="MessageCircle" text="No messages yet" secondText="Send the first message to the team in Launch plan."/>) : (
+        <EmptyBox size="large" icon={MessageCircle} text="No messages yet" secondText="Send the first message to the team in Launch plan."/>) : (
         // A real app gives the list that holds the rows role="log".
         <Stack gap="small">
             {thread.map((m) => (<Message key={m.id} aria-label={m.from} avatar={<UserImage userHandle={m.from} decorative/>} name={m.from} meta={<TimeStamp createdAt={m.at} dateFormat="absolute" data="time"/>}>

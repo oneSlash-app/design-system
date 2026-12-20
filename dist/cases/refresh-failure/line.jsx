@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
@@ -86,7 +87,7 @@ export default function RefreshFailureLine() {
           <Heading level={1} size="h5">Comments</Heading>
           {/* One name the whole time. While it works it shows a spinner, and while 'Try Again' works it waits. */}
           <Tooltip title="Refresh">
-            <IconButton ref={refreshButton} color="iconOnly" state={working === 'try-again' ? 'disabled' : 'enabled'} size="small" iconName="RefreshCw" ariaLabel="Refresh comments" loading={working === 'refresh'} onClick={() => refresh('refresh')}/>
+            <IconButton ref={refreshButton} color="iconOnly" state={working === 'try-again' ? 'disabled' : 'enabled'} size="small" icon={RefreshCw} ariaLabel="Refresh comments" loading={working === 'refresh'} onClick={() => refresh('refresh')}/>
           </Tooltip>
         </Cluster>
         {/* The line stays until a refresh works: no close button and no timer. It says how old the rows are. */}

@@ -31,6 +31,7 @@ Uses: `Center`, `Cluster`, `Heading`, `IconButton`, `Menu`, `MenuItem`, `Paragra
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Bell, BellOff } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
@@ -101,7 +102,7 @@ export default function NotificationMenuExample() {
               color={pref === 'none' ? 'secondary' : 'iconOnly'}
               state={open ? 'selected' : 'enabled'}
               size="small"
-              iconName={pref === 'none' ? 'BellOff' : 'Bell'}
+              icon={pref === 'none' ? BellOff : Bell}
               ariaLabel={`Notifications: ${current.current}`}
               aria-haspopup="menu"
               aria-expanded={open}

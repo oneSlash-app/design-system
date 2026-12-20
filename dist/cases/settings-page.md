@@ -181,6 +181,7 @@ Uses: `Button`, `Center`, `Cluster`, `Form`, `FormField`, `Heading`, `MenuItem`,
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Bell, ChevronLeft, CreditCard, Key, LogOut, Settings, User, Users, Webhook, type LucideIcon } from 'lucide-react';
 import Modal from 'oneslash-design-system/components/modal';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
@@ -194,17 +195,17 @@ import MenuItem from 'oneslash-design-system/components/menuItem';
 import SettingsSection, { SettingsLayout } from 'oneslash-design-system/components/settingsSection';
 import { Center, Cluster, Stack } from 'oneslash-design-system/components/layout';
 
-type Area = { id: string; label: string; icon: string; group: string; description: string };
+type Area = { id: string; label: string; icon: LucideIcon; group: string; description: string };
 
 // Areas in groups, as the side nav lists them. Each is a page of its own in a real app, so it has an `href`.
 const areas: Area[] = [
-  { id: 'profile', label: 'Profile', icon: 'User', group: 'Account', description: 'How people see you in Acme.' },
-  { id: 'notifications', label: 'Notifications', icon: 'Bell', group: 'Account', description: 'Choose what reaches you.' },
-  { id: 'general', label: 'General', icon: 'Settings', group: 'Workspace', description: 'The name and defaults of the Acme workspace.' },
-  { id: 'members', label: 'Members', icon: 'Users', group: 'Workspace', description: 'Who is in Acme, and what they can do.' },
-  { id: 'billing', label: 'Billing', icon: 'CreditCard', group: 'Workspace', description: 'Your plan and invoices.' },
-  { id: 'api-keys', label: 'API Keys', icon: 'Key', group: 'Developers', description: 'Keys for tools that use Acme.' },
-  { id: 'webhooks', label: 'Webhooks', icon: 'Webhook', group: 'Developers', description: 'Send Acme events to other tools.' },
+  { id: 'profile', label: 'Profile', icon: User, group: 'Account', description: 'How people see you in Acme.' },
+  { id: 'notifications', label: 'Notifications', icon: Bell, group: 'Account', description: 'Choose what reaches you.' },
+  { id: 'general', label: 'General', icon: Settings, group: 'Workspace', description: 'The name and defaults of the Acme workspace.' },
+  { id: 'members', label: 'Members', icon: Users, group: 'Workspace', description: 'Who is in Acme, and what they can do.' },
+  { id: 'billing', label: 'Billing', icon: CreditCard, group: 'Workspace', description: 'Your plan and invoices.' },
+  { id: 'api-keys', label: 'API Keys', icon: Key, group: 'Developers', description: 'Keys for tools that use Acme.' },
+  { id: 'webhooks', label: 'Webhooks', icon: Webhook, group: 'Developers', description: 'Send Acme events to other tools.' },
 ];
 
 const groups = ['Account', 'Workspace', 'Developers'];
@@ -324,7 +325,7 @@ export default function SettingsPageSideNav() {
               key={a.id}
               size="small"
               label={a.label}
-              iconName={a.icon}
+              icon={a.icon}
               href={`/settings/${a.id}`}
               isSelected={a.id === area.id}
               aria-current={a.id === area.id ? 'page' : undefined}
@@ -338,7 +339,7 @@ export default function SettingsPageSideNav() {
         </NavigationGroup>
       ))}
       <NavigationGroup label="Session">
-        <MenuItem size="small" label="Log Out" iconName="LogOut" role="button" onClick={() => setConfirmingLogOut(true)} />
+        <MenuItem size="small" label="Log Out" icon={LogOut} role="button" onClick={() => setConfirmingLogOut(true)} />
       </NavigationGroup>
     </Navigation>
   );
@@ -350,7 +351,7 @@ export default function SettingsPageSideNav() {
         <SettingsLayout
           nav={nav}
           showContent={opened}
-          back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Settings" onClickButton={() => setOpened(false)} />}
+          back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Settings" onClickButton={() => setOpened(false)} />}
         >
           <Stack gap="small">
             <Heading level={2} size="h6">{area.label}</Heading>

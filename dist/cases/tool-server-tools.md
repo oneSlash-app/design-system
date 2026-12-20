@@ -43,6 +43,7 @@ Uses: `Alert`, `Button`, `Center`, `Cluster`, `EmptyBox`, `Heading`, `Paragraph`
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Plus, Server } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Heading from 'oneslash-design-system/components/heading';
 import Alert from 'oneslash-design-system/components/alert';
@@ -217,7 +218,7 @@ export default function ToolServerToolsPerTool({ canChange = true }: { canChange
           <Cluster justify="between">
             <Heading level={1} size="h5">Tool servers</Heading>
             {/* It opens the case 'Connect a tool server'. */}
-            {canChange && <Button ref={connectButton} size="small" type="primary" state="enabled" label="Connect Tool Server" decoIcon="Plus" onClickButton={() => console.info('Open Connect Tool Server')} />}
+            {canChange && <Button ref={connectButton} size="small" type="primary" state="enabled" label="Connect Tool Server" decoIcon={Plus} onClickButton={() => console.info('Open Connect Tool Server')} />}
           </Cluster>
           <Paragraph tone="secondary" size="body2" measure="none">Tools that Acme Agent gets from other servers, for everyone in Acme.</Paragraph>
         </Stack>
@@ -225,7 +226,7 @@ export default function ToolServerToolsPerTool({ canChange = true }: { canChange
         {!canChange && <Alert type="info" variant="inline" message="Only admins can change these settings. Your admin is Dana Lee." autoDismiss={false} />}
 
         {gone ? (
-          <EmptyBox size="small" icon="Server" text="No tool servers" secondText="Servers you connect appear here with their tools." />
+          <EmptyBox size="small" icon={Server} text="No tool servers" secondText="Servers you connect appear here with their tools." />
         ) : (
           <Stack gap="xlarge">
             {/* The server's row: its name, its status as the case 'Status of a connected source' says, and its Buttons. */}
@@ -298,6 +299,7 @@ Uses: `Alert`, `Button`, `Center`, `Cluster`, `EmptyBox`, `Heading`, `Paragraph`
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Plus, Server } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Heading from 'oneslash-design-system/components/heading';
 import Alert from 'oneslash-design-system/components/alert';
@@ -460,7 +462,7 @@ export default function ToolServerToolsOnOff({ canChange = true }: { canChange?:
           <Cluster justify="between">
             <Heading level={1} size="h5">Tool servers</Heading>
             {/* It opens the case 'Connect a tool server'. */}
-            {canChange && <Button ref={connectButton} size="small" type="primary" state="enabled" label="Connect Tool Server" decoIcon="Plus" onClickButton={() => console.info('Open Connect Tool Server')} />}
+            {canChange && <Button ref={connectButton} size="small" type="primary" state="enabled" label="Connect Tool Server" decoIcon={Plus} onClickButton={() => console.info('Open Connect Tool Server')} />}
           </Cluster>
           <Paragraph tone="secondary" size="body2" measure="none">Tools that Acme Agent gets from other servers, for everyone in Acme.</Paragraph>
         </Stack>
@@ -468,7 +470,7 @@ export default function ToolServerToolsOnOff({ canChange = true }: { canChange?:
         {!canChange && <Alert type="info" variant="inline" message="Only admins can change these settings. Your admin is Dana Lee." autoDismiss={false} />}
 
         {gone ? (
-          <EmptyBox size="small" icon="Server" text="No tool servers" secondText="Servers you connect appear here with their tools." />
+          <EmptyBox size="small" icon={Server} text="No tool servers" secondText="Servers you connect appear here with their tools." />
         ) : (
           <Stack gap="xlarge">
             {/* The server's row: its name, its status as the case 'Status of a connected source' says, and its Buttons. */}

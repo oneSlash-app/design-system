@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { KeyRound, Plus } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
@@ -144,7 +145,7 @@ export default function ApiKeysList() {
         <Stack gap="small">
           <Cluster justify="between">
             <Heading level={1} size="h5">API keys</Heading>
-            <Button ref={createButton} size="small" type="primary" state="enabled" label="Create Key" decoIcon="Plus" onClickButton={handleOpen} />
+            <Button ref={createButton} size="small" type="primary" state="enabled" label="Create Key" decoIcon={Plus} onClickButton={handleOpen} />
           </Cluster>
           <Paragraph tone="secondary" size="body2" measure="none">Keys let a script or a service use Acme as you. The list shows the start of each key, never the whole key.</Paragraph>
         </Stack>
@@ -186,7 +187,7 @@ export default function ApiKeysList() {
             ))}
           </TableContainer>
         ) : (
-          <EmptyBox size="small" icon="KeyRound" text="No API keys" secondText="Keys you create appear here." />
+          <EmptyBox size="small" icon={KeyRound} text="No API keys" secondText="Keys you create appear here." />
         )}
       </Stack>
 

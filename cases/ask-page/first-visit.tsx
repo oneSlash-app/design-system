@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { BookOpen, ChevronDown, House, MessageCircle } from 'lucide-react';
 import AppShell from '../../components/appShell';
 import Navigation from '../../components/navigation';
 import MenuItem from '../../components/menuItem';
@@ -37,15 +38,15 @@ type Row = { id: string; from: string; at: Date; text: string };
 const sidebar = (
   <Navigation aria-label="Main">
     {[
-      ['Home', 'House', '/'],
-      ['Ask', 'MessageCircle', '/ask'],
-      ['Docs', 'BookOpen', '/docs'],
-    ].map(([label, icon, href]) => (
+      { label: 'Home', icon: House, href: '/' },
+      { label: 'Ask', icon: MessageCircle, href: '/ask' },
+      { label: 'Docs', icon: BookOpen, href: '/docs' },
+    ].map(({ label, icon, href }) => (
       <MenuItem
         key={href}
         size="small"
         label={label}
-        iconName={icon}
+        icon={icon}
         href={href}
         isSelected={href === '/ask'}
         aria-current={href === '/ask' ? 'page' : undefined}
@@ -105,7 +106,7 @@ export default function AskPageFirstVisit() {
               type="tertiary"
               state={open ? 'selected' : 'enabled'}
               label={label}
-              actionIcon="ChevronDown"
+              actionIcon={ChevronDown}
               aria-label={`${label}, change where ${agentName} looks`}
               aria-haspopup="menu"
               aria-expanded={open}
@@ -119,7 +120,7 @@ export default function AskPageFirstVisit() {
         {thread.length === 0 ? (
           <EmptyBox
             size="large"
-            icon="MessageCircle"
+            icon={MessageCircle}
             text="No questions yet"
             secondText={`Ask ${agentName} anything about your work. It shows where each answer came from.`}
             action={

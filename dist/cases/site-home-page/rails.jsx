@@ -1,4 +1,5 @@
 'use client';
+import { Bell, GitBranch, ShieldCheck, Terminal, Timer } from 'lucide-react';
 import PageShell from '../../components/pageShell';
 import SiteHeader from '../../components/siteHeader';
 import SiteSection from '../../components/siteSection';
@@ -53,13 +54,13 @@ export default function SiteHomePageRails() {
           <Stack gap="xxlarge">
             <SectionIntro id="rails-features" name="Features" statement="The parts of a build you look at every day."/>
             <CardGrid columns={3} ruled>
-              <Card look="open" icon="Terminal" title="One log per step" body="Each step of a build has its own log, so you find the error fast."/>
-              <Card look="open" icon="GitBranch" title="A build for each branch" body="Every branch gets its own build and its own link to try it."/>
-              <Card look="open" icon="Timer" title="Fast by default" body="Steps that did not change are kept from the last build."/>
+              <Card look="open" icon={Terminal} title="One log per step" body="Each step of a build has its own log, so you find the error fast."/>
+              <Card look="open" icon={GitBranch} title="A build for each branch" body="Every branch gets its own build and its own link to try it."/>
+              <Card look="open" icon={Timer} title="Fast by default" body="Steps that did not change are kept from the last build."/>
             </CardGrid>
             <CardGrid columns={2} ruled>
-              <Card look="open" icon="ShieldCheck" title="Keys stay secret" body="A key is never shown in a log, and only the steps that need it can read it."/>
-              <Card look="open" icon="Bell" title="Hear when it breaks" body="A message goes to the person who changed the code, and to no one else."/>
+              <Card look="open" icon={ShieldCheck} title="Keys stay secret" body="A key is never shown in a log, and only the steps that need it can read it."/>
+              <Card look="open" icon={Bell} title="Hear when it breaks" body="A message goes to the person who changed the code, and to no one else."/>
             </CardGrid>
           </Stack>
         </SiteSection>

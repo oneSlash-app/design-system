@@ -76,6 +76,7 @@ Uses: `Cluster`, `Drawer`, `Heading`, `IconButton`, `MenuItem`, `Navigation`, `P
 ```tsx
 'use client';
 import { useState } from 'react';
+import { Menu } from 'lucide-react';
 import Drawer from 'oneslash-design-system/components/drawer';
 import IconButton from 'oneslash-design-system/components/iconButton';
 import TabsContainer from 'oneslash-design-system/components/tabsContainer';
@@ -123,7 +124,7 @@ export default function MobileMenuSections() {
             color="iconOnly"
             state="enabled"
             size="medium"
-            iconName="Menu"
+            icon={Menu}
             ariaLabel="Menu"
             aria-expanded={open}
             aria-controls={drawerId}

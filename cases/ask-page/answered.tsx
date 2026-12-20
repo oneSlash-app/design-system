@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Bot, ListChecks, MessageSquare, Plug } from 'lucide-react';
+import { BookmarkPlus, BookOpen, Bot, ChevronDown, FileText, House, ListChecks, MessageCircle, MessageSquare, Plug } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import AppShell from '../../components/appShell';
 import Navigation from '../../components/navigation';
@@ -64,15 +64,15 @@ type Focusable = HTMLButtonElement | HTMLAnchorElement | null;
 const sidebar = (
   <Navigation aria-label="Main">
     {[
-      ['Home', 'House', '/'],
-      ['Ask', 'MessageCircle', '/ask'],
-      ['Docs', 'BookOpen', '/docs'],
-    ].map(([label, icon, href]) => (
+      { label: 'Home', icon: House, href: '/' },
+      { label: 'Ask', icon: MessageCircle, href: '/ask' },
+      { label: 'Docs', icon: BookOpen, href: '/docs' },
+    ].map(({ label, icon, href }) => (
       <MenuItem
         key={href}
         size="small"
         label={label}
-        iconName={icon}
+        icon={icon}
         href={href}
         isSelected={href === '/ask'}
         aria-current={href === '/ask' ? 'page' : undefined}
@@ -186,7 +186,7 @@ export default function AskPageAnswered() {
               type="tertiary"
               state={open ? 'selected' : 'enabled'}
               label={label}
-              actionIcon="ChevronDown"
+              actionIcon={ChevronDown}
               aria-label={`${label}, change where ${agentName} looks`}
               aria-haspopup="menu"
               aria-expanded={open}
@@ -231,9 +231,9 @@ export default function AskPageAnswered() {
                 </Grid>
                 <Cluster>
                   {saved ? (
-                    <Button ref={openButton} size="small" type="tertiary" state="enabled" label="Open in Docs" decoIcon="FileText" href="/docs/press-kit-owner" />
+                    <Button ref={openButton} size="small" type="tertiary" state="enabled" label="Open in Docs" decoIcon={FileText} href="/docs/press-kit-owner" />
                   ) : (
-                    <Button size="small" type="secondary" state="enabled" label="Save to Docs" decoIcon="BookmarkPlus" loading={saving} onClickButton={saveToDocs} />
+                    <Button size="small" type="secondary" state="enabled" label="Save to Docs" decoIcon={BookmarkPlus} loading={saving} onClickButton={saveToDocs} />
                   )}
                 </Cluster>
               </Stack>

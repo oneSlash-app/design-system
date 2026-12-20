@@ -53,6 +53,7 @@ Uses: `AppShell`, `Button`, `Cluster`, `Heading`, `MenuItem`, `Navigation`, `Nav
 ```tsx
 'use client';
 import { useState } from 'react';
+import { Globe, House, Settings, Smartphone, type LucideIcon } from 'lucide-react';
 import AppShell from 'oneslash-design-system/components/appShell';
 import Navigation, { NavigationGroup } from 'oneslash-design-system/components/navigation';
 import MenuItem from 'oneslash-design-system/components/menuItem';
@@ -64,21 +65,21 @@ import { Cluster, Stack } from 'oneslash-design-system/components/layout';
 
 // The places, and the projects the person made. The page that failed or loads is the current one.
 const places = [
-  { label: 'Home', icon: 'House', href: '/' },
-  { label: 'Settings', icon: 'Settings', href: '/settings' },
+  { label: 'Home', icon: House, href: '/' },
+  { label: 'Settings', icon: Settings, href: '/settings' },
 ];
 const projects = [
-  { label: 'Website', icon: 'Globe', href: '/projects/website' },
-  { label: 'Mobile App', icon: 'Smartphone', href: '/projects/mobile-app' },
+  { label: 'Website', icon: Globe, href: '/projects/website' },
+  { label: 'Mobile App', icon: Smartphone, href: '/projects/mobile-app' },
 ];
 const current = '/projects/website';
 
-const row = (p: { label: string; icon: string; href: string }) => (
+const row = (p: { label: string; icon: LucideIcon; href: string }) => (
   <MenuItem
     key={p.href}
     size="small"
     label={p.label}
-    iconName={p.icon}
+    icon={p.icon}
     href={p.href}
     isSelected={p.href === current}
     aria-current={p.href === current ? 'page' : undefined}

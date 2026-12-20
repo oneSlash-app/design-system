@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Plug } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
 import Alert from '../../components/alert';
@@ -193,7 +194,7 @@ export default function AgentPermissionsPerTool({ canChange = true }: { canChang
           ) : (
             <EmptyBox
               size="small"
-              icon="Plug"
+              icon={Plug}
               text="No connected apps"
               secondText="Apps you connect to Acme Agent appear here."
               action={<Button ref={guideButton} size="small" type="secondary" state="enabled" label="Read the Setup Guide" href="/docs/agent/clients" />}

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Search } from 'lucide-react';
 import Surface from '../../components/surface';
 import TextField from '../../components/textField';
 import EmptyBox from '../../components/emptyBox';
@@ -23,7 +24,7 @@ export default function EmptySearchClearSearch() {
       {found.length > 0 ? (<Surface minHeight="tall">
           <List items={found} size="body1"/>
         </Surface>) : (<Surface minHeight="tall" align="center">
-          <EmptyBox size="large" icon="Search" text={`No projects match "${words}"`} secondText="Check the spelling, or search for fewer words." action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch}/>}/>
+          <EmptyBox size="large" icon={Search} text={`No projects match "${words}"`} secondText="Check the spelling, or search for fewer words." action={<Button size="medium" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch}/>}/>
         </Surface>)}
     </Stack>);
 }

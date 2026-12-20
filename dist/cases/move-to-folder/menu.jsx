@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Folder, FolderInput, FolderMinus } from 'lucide-react';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
 import Button from '../../components/button';
@@ -98,7 +99,7 @@ export default function MoveToFolderMenu() {
                   <TableCell width="128px" align="right">
                     <Cluster justify="end">
                       {/* The name starts with the visible label and names the row. */}
-                      <Button ref={(el) => { moveButtons.current[r.id] = el; }} size="small" type="tertiary" state={open ? 'selected' : 'enabled'} label="Move to" decoIcon="FolderInput" aria-label={`Move to a folder: ${r.name}`} aria-haspopup="menu" aria-expanded={open} onClickButton={(e) => openMenu(r, e.currentTarget)}/>
+                      <Button ref={(el) => { moveButtons.current[r.id] = el; }} size="small" type="tertiary" state={open ? 'selected' : 'enabled'} label="Move to" decoIcon={FolderInput} aria-label={`Move to a folder: ${r.name}`} aria-haspopup="menu" aria-expanded={open} onClickButton={(e) => openMenu(r, e.currentTarget)}/>
                     </Cluster>
                   </TableCell>
                 </TableRow>);
@@ -108,9 +109,9 @@ export default function MoveToFolderMenu() {
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         {/* A menu of choices: each folder is a `menuitemradio`, and the one the report is in is checked. 'No Folder' is first. */}
         <Menu navigable aria-label={menuRow ? `Move ${menuRow.name} to` : 'Move to'} width={200}>
-          <MenuItem size="small" iconName="FolderMinus" label="No Folder" role="menuitemradio" isSelected={menuRow?.folder === null} onClick={() => moveTo(null)}/>
+          <MenuItem size="small" icon={FolderMinus} label="No Folder" role="menuitemradio" isSelected={menuRow?.folder === null} onClick={() => moveTo(null)}/>
           <Line />
-          {folders.map((f) => (<MenuItem key={f.id} size="small" iconName="Folder" label={f.name} role="menuitemradio" isSelected={menuRow?.folder === f.id} onClick={() => moveTo(f.id)}/>))}
+          {folders.map((f) => (<MenuItem key={f.id} size="small" icon={Folder} label={f.name} role="menuitemradio" isSelected={menuRow?.folder === f.id} onClick={() => moveTo(f.id)}/>))}
         </Menu>
       </Popover>
     </Center>);

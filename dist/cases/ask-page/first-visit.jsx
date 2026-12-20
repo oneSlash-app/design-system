@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { BookOpen, ChevronDown, House, MessageCircle } from 'lucide-react';
 import AppShell from '../../components/appShell';
 import Navigation from '../../components/navigation';
 import MenuItem from '../../components/menuItem';
@@ -31,10 +32,10 @@ const starters = [
 // The places. A real app lets each link go to its page.
 const sidebar = (<Navigation aria-label="Main">
     {[
-        ['Home', 'House', '/'],
-        ['Ask', 'MessageCircle', '/ask'],
-        ['Docs', 'BookOpen', '/docs'],
-    ].map(([label, icon, href]) => (<MenuItem key={href} size="small" label={label} iconName={icon} href={href} isSelected={href === '/ask'} aria-current={href === '/ask' ? 'page' : undefined} onClick={(event) => event.preventDefault()}/>))}
+        { label: 'Home', icon: House, href: '/' },
+        { label: 'Ask', icon: MessageCircle, href: '/ask' },
+        { label: 'Docs', icon: BookOpen, href: '/docs' },
+    ].map(({ label, icon, href }) => (<MenuItem key={href} size="small" label={label} icon={icon} href={href} isSelected={href === '/ask'} aria-current={href === '/ask' ? 'page' : undefined} onClick={(event) => event.preventDefault()}/>))}
   </Navigation>);
 export default function AskPageFirstVisit() {
     const [navOpen, setNavOpen] = useState(false);
@@ -74,11 +75,11 @@ export default function AskPageFirstVisit() {
       <Stack gap="large">
         <TitleBar title="Ask" actions={
         // The label is the scope. The chevron says it opens a menu.
-        <Button size="small" type="tertiary" state={open ? 'selected' : 'enabled'} label={label} actionIcon="ChevronDown" aria-label={`${label}, change where ${agentName} looks`} aria-haspopup="menu" aria-expanded={open} onClickButton={(e) => {
+        <Button size="small" type="tertiary" state={open ? 'selected' : 'enabled'} label={label} actionIcon={ChevronDown} aria-label={`${label}, change where ${agentName} looks`} aria-haspopup="menu" aria-expanded={open} onClickButton={(e) => {
                 setAnchor(e.currentTarget);
                 setOpen((o) => !o);
             }}/>}/>
-        {thread.length === 0 ? (<EmptyBox size="large" icon="MessageCircle" text="No questions yet" secondText={`Ask ${agentName} anything about your work. It shows where each answer came from.`} action={<Cluster gap="small">
+        {thread.length === 0 ? (<EmptyBox size="large" icon={MessageCircle} text="No questions yet" secondText={`Ask ${agentName} anything about your work. It shows where each answer came from.`} action={<Cluster gap="small">
                 {starters.map((s) => (<Tag key={s} variant="contained" size="small" label={s} toggle={false} onClick={() => fillWith(s)}/>))}
               </Cluster>}/>) : (
         // A real app gives the list that holds the rows role="log".

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Plus, Server } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
 import Alert from '../../components/alert';
@@ -147,14 +148,14 @@ export default function ToolServerToolsPerTool({ canChange = true } = {}) {
           <Cluster justify="between">
             <Heading level={1} size="h5">Tool servers</Heading>
             {/* It opens the case 'Connect a tool server'. */}
-            {canChange && <Button ref={connectButton} size="small" type="primary" state="enabled" label="Connect Tool Server" decoIcon="Plus" onClickButton={() => console.info('Open Connect Tool Server')}/>}
+            {canChange && <Button ref={connectButton} size="small" type="primary" state="enabled" label="Connect Tool Server" decoIcon={Plus} onClickButton={() => console.info('Open Connect Tool Server')}/>}
           </Cluster>
           <Paragraph tone="secondary" size="body2" measure="none">Tools that Acme Agent gets from other servers, for everyone in Acme.</Paragraph>
         </Stack>
         {/* One line at the top says why nothing can be changed, and who can. */}
         {!canChange && <Alert type="info" variant="inline" message="Only admins can change these settings. Your admin is Dana Lee." autoDismiss={false}/>}
 
-        {gone ? (<EmptyBox size="small" icon="Server" text="No tool servers" secondText="Servers you connect appear here with their tools."/>) : (<Stack gap="xlarge">
+        {gone ? (<EmptyBox size="small" icon={Server} text="No tool servers" secondText="Servers you connect appear here with their tools."/>) : (<Stack gap="xlarge">
             {/* The server's row: its name, its status as the case 'Status of a connected source' says, and its Buttons. */}
             <Stack gap="medium">
               <Stack gap="small">

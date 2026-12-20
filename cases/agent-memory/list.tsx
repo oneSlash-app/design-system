@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Brain, Ellipsis, Pencil, Search, Trash2 } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -263,7 +264,7 @@ export default function AgentMemoryList() {
                               color="iconOnly"
                               state={menuOpen && menuRow?.id === m.id ? 'selected' : 'enabled'}
                               size="small"
-                              iconName="Ellipsis"
+                              icon={Ellipsis}
                               ariaLabel={`More actions for ${m.text}`}
                               aria-haspopup="menu"
                               aria-expanded={menuOpen && menuRow?.id === m.id}
@@ -280,13 +281,13 @@ export default function AgentMemoryList() {
           ) : memories.length > 0 ? (
             <EmptyBox
               size="small"
-              icon="Search"
+              icon={Search}
               text={`No memories match "${query.trim()}"`}
               secondText="Try other words, or clear the search."
               action={<Button size="small" type="secondary" state="enabled" label="Clear Search" onClickButton={clearSearch} />}
             />
           ) : (
-            <EmptyBox size="small" icon="Brain" text="No memories" secondText="What Acme Agent learns in your chats appears here." />
+            <EmptyBox size="small" icon={Brain} text="No memories" secondText="What Acme Agent learns in your chats appears here." />
           )}
         </SettingsSection>
 
@@ -311,10 +312,10 @@ export default function AgentMemoryList() {
       </Stack>
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label={menuRow ? `Actions for ${menuRow.text}` : 'Memory actions'} width={200}>
-          <MenuItem size="small" iconName="Pencil" label="Edit" onClick={() => choose(startEdit)} />
+          <MenuItem size="small" icon={Pencil} label="Edit" onClick={() => choose(startEdit)} />
           <Line />
           {/* Forget is last, and danger. */}
-          <MenuItem size="small" color="danger" iconName="Trash2" label="Forget" onClick={() => choose(askToForget)} />
+          <MenuItem size="small" color="danger" icon={Trash2} label="Forget" onClick={() => choose(askToForget)} />
         </Menu>
       </Popover>
     </Center>

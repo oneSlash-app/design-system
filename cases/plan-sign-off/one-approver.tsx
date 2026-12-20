@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { FileText, ListChecks } from 'lucide-react';
 import AppShell from '../../components/appShell';
 import SidePane, { type SidePaneHandle } from '../../components/sidePane';
 import Navigation from '../../components/navigation';
@@ -35,7 +36,7 @@ const sidebar = (
     <MenuItem
       size="small"
       label="Tasks"
-      iconName="ListChecks"
+      icon={ListChecks}
       href="/tasks"
       isSelected
       aria-current="page"
@@ -182,7 +183,7 @@ export default function PlanSignOffOneApprover() {
                 color="iconOnly"
                 state={open ? 'selected' : 'enabled'}
                 size="medium"
-                iconName="FileText"
+                icon={FileText}
                 ariaLabel={`Show the plan for ${task}`}
                 aria-expanded={open}
                 onClick={() => (open ? pane.current?.focus() : setOpen(true))}

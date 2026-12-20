@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Navigation from '../../components/navigation';
 import MenuItem from '../../components/menuItem';
 import TitleBar from '../../components/titleBar';
@@ -46,7 +47,7 @@ export default function MasterDetailListThenPage() {
     if (report) {
         return (<PageShell>
         <Stack gap="large">
-          <TitleBar title={report.title} back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Reports" onClickButton={() => setOpenId(null)}/>}/>
+          <TitleBar title={report.title} back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Reports" onClickButton={() => setOpenId(null)}/>}/>
           {report.body.map((paragraph) => (<Paragraph key={paragraph} measure="body">{paragraph}</Paragraph>))}
         </Stack>
       </PageShell>);
@@ -55,7 +56,7 @@ export default function MasterDetailListThenPage() {
       <Stack gap="large">
         <Heading level={1} size="h5">Reports</Heading>
         <Navigation aria-label="Reports">
-          {reports.map((r) => (<MenuItem key={r.id} size="medium" label={r.title} secondLabel={r.summary} iconRight="ChevronRight" href={`/reports/${r.id}`} onClick={(event) => {
+          {reports.map((r) => (<MenuItem key={r.id} size="medium" label={r.title} secondLabel={r.summary} iconRight={ChevronRight} href={`/reports/${r.id}`} onClick={(event) => {
                 event.preventDefault();
                 setOpenId(r.id);
             }}/>))}

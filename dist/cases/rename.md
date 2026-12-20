@@ -125,6 +125,7 @@ Uses: `Center`, `Cluster`, `Heading`, `IconButton`, `Paragraph`, `Stack`, `TextF
 ```tsx
 'use client';
 import { useRef, useState } from 'react';
+import { Pencil } from 'lucide-react';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import TextField from 'oneslash-design-system/components/textField';
@@ -187,7 +188,7 @@ export default function RenameInline() {
           <Cluster gap="small">
             <Heading level={1} size="h5">{name}</Heading>
             <Tooltip title="Rename">
-              <IconButton color="iconOnly" state="enabled" size="small" iconName="Pencil" ariaLabel="Rename project" onClick={startEditing} />
+              <IconButton color="iconOnly" state="enabled" size="small" icon={Pencil} ariaLabel="Rename project" onClick={startEditing} />
             </Tooltip>
           </Cluster>
         )}

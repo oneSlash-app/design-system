@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { BookOpen, CircleHelp, Keyboard } from 'lucide-react';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -85,7 +86,7 @@ export default function KeyboardShortcutsModal() {
           <Heading level={1} size="h5">Acme Design</Heading>
           {/* A key alone is not found by most people, so the Help menu opens the list too. */}
           <Tooltip title="Help">
-            <IconButton ref={helpButton} color="iconOnly" state={menuOpen ? 'selected' : 'enabled'} size="small" iconName="CircleHelp" ariaLabel="Help" aria-haspopup="menu" aria-expanded={menuOpen} onClick={(e) => {
+            <IconButton ref={helpButton} color="iconOnly" state={menuOpen ? 'selected' : 'enabled'} size="small" icon={CircleHelp} ariaLabel="Help" aria-haspopup="menu" aria-expanded={menuOpen} onClick={(e) => {
             setMenuAnchor(e.currentTarget);
             setMenuOpen((o) => !o);
         }}/>
@@ -98,9 +99,9 @@ export default function KeyboardShortcutsModal() {
       <Popover open={menuOpen} anchorEl={menuAnchor} onClose={() => setMenuOpen(false)} returnFocus>
         <Menu navigable aria-label="Help" width={260}>
           {/* A real app opens its help pages here. */}
-          <MenuItem size="small" iconName="BookOpen" label="Help Center" onClick={() => setMenuOpen(false)}/>
+          <MenuItem size="small" icon={BookOpen} label="Help Center" onClick={() => setMenuOpen(false)}/>
           {/* The item shows the keys, so a person learns them from the menu. */}
-          <MenuItem size="small" iconName="Keyboard" label="Keyboard Shortcuts" tag={{ label: mac ? 'Cmd+/' : 'Ctrl+/', variant: 'textOnly' }} 
+          <MenuItem size="small" icon={Keyboard} label="Keyboard Shortcuts" tag={{ label: mac ? 'Cmd+/' : 'Ctrl+/', variant: 'textOnly' }} 
     // A screen reader hears the keys with the item. useHotkey takes either one on any system.
     aria-keyshortcuts="Meta+/ Control+/" onClick={openFromMenu}/>
         </Menu>

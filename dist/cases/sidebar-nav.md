@@ -39,20 +39,21 @@ Uses: `Center`, `MenuItem`, `Navigation`, `NavigationGroup`, `Paragraph`, `Stack
 ```tsx
 'use client';
 import { useState } from 'react';
+import { AtSign, Inbox, ListChecks, Plus, Send, type LucideIcon } from 'lucide-react';
 import Navigation, { NavigationGroup } from 'oneslash-design-system/components/navigation';
 import MenuItem from 'oneslash-design-system/components/menuItem';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import { Center, Stack } from 'oneslash-design-system/components/layout';
 
-type Place = { id: string; label: string; icon: string; group: string };
+type Place = { id: string; label: string; icon: LucideIcon; group: string };
 
 const initialPlaces: Place[] = [
-  { id: 'inbox', label: 'Inbox', icon: 'Inbox', group: 'Mail' },
-  { id: 'mentions', label: 'Mentions', icon: 'AtSign', group: 'Mail' },
-  { id: 'sent', label: 'Sent', icon: 'Send', group: 'Mail' },
-  { id: 'launch', label: 'Launch plan', icon: 'ListChecks', group: 'Tasks' },
-  { id: 'review', label: 'Design review', icon: 'ListChecks', group: 'Tasks' },
-  { id: 'pricing', label: 'Pricing page', icon: 'ListChecks', group: 'Tasks' },
+  { id: 'inbox', label: 'Inbox', icon: Inbox, group: 'Mail' },
+  { id: 'mentions', label: 'Mentions', icon: AtSign, group: 'Mail' },
+  { id: 'sent', label: 'Sent', icon: Send, group: 'Mail' },
+  { id: 'launch', label: 'Launch plan', icon: ListChecks, group: 'Tasks' },
+  { id: 'review', label: 'Design review', icon: ListChecks, group: 'Tasks' },
+  { id: 'pricing', label: 'Pricing page', icon: ListChecks, group: 'Tasks' },
 ];
 
 const groups = ['Mail', 'Tasks'];
@@ -78,7 +79,7 @@ export default function SidebarNavFlat() {
   function newTask() {
     const id = `new-${created + 1}`;
     setCreated(created + 1);
-    setPlaces((all) => [{ id, label: `New task ${created + 1}`, icon: 'ListChecks', group: 'Tasks' }, ...all]);
+    setPlaces((all) => [{ id, label: `New task ${created + 1}`, icon: ListChecks, group: 'Tasks' }, ...all]);
     setCurrentId(id);
   }
 
@@ -88,7 +89,7 @@ export default function SidebarNavFlat() {
         <Navigation aria-label="Main">
           {groups.map((group) => (
             <NavigationGroup key={group} label={group}>
-              {group === 'Tasks' && <MenuItem size="small" iconName="Plus" label="New Task" role="button" onClick={newTask} />}
+              {group === 'Tasks' && <MenuItem size="small" icon={Plus} label="New Task" role="button" onClick={newTask} />}
               {places.filter((p) => p.group === group).map((p) => {
                 const count = unread[p.id] ?? 0;
                 return (
@@ -96,7 +97,7 @@ export default function SidebarNavFlat() {
                     key={p.id}
                     size="small"
                     label={p.label}
-                    iconName={p.icon}
+                    icon={p.icon}
                     href={`/${p.id}`}
                     isSelected={p.id === current.id}
                     aria-current={p.id === current.id ? 'page' : undefined}
@@ -130,6 +131,7 @@ Uses: `Center`, `MenuItem`, `Navigation`, `NavigationGroup`, `Paragraph`, `Stack
 ```tsx
 'use client';
 import { useEffect, useState } from 'react';
+import { Building2, ChevronDown, ChevronRight, ListChecks, Plus } from 'lucide-react';
 import Navigation, { NavigationGroup } from 'oneslash-design-system/components/navigation';
 import MenuItem from 'oneslash-design-system/components/menuItem';
 import Paragraph from 'oneslash-design-system/components/paragraph';
@@ -220,8 +222,8 @@ export default function SidebarNavNested() {
                   <MenuItem
                     size="small"
                     label={w.name}
-                    iconName="Building2"
-                    iconRight={hidden ? 'ChevronRight' : 'ChevronDown'}
+                    icon={Building2}
+                    iconRight={hidden ? ChevronRight : ChevronDown}
                     role="button"
                     aria-expanded={!hidden}
                     // A closed place keeps its count here, and the name says it.
@@ -230,14 +232,14 @@ export default function SidebarNavNested() {
                     onClick={() => toggleGroup(w.id)}
                   />
                   {/* Each workspace has its own New Task, so its name says which. In a phone menu, close the menu in this onClick. */}
-                  {!hidden && <MenuItem size="small" level={2} iconName="Plus" label="New Task" aria-label={`New task in ${w.name}`} role="button" onClick={() => newTask(w.id)} />}
+                  {!hidden && <MenuItem size="small" level={2} icon={Plus} label="New Task" aria-label={`New task in ${w.name}`} role="button" onClick={() => newTask(w.id)} />}
                   {!hidden && w.tasks.map((t) => (
                     <MenuItem
                       key={t.id}
                       size="small"
                       label={t.label}
                       level={2}
-                      iconName="ListChecks"
+                      icon={ListChecks}
                       href={`/${w.id}/${t.id}`}
                       isSelected={t.id === currentId}
                       aria-current={t.id === currentId ? 'page' : undefined}

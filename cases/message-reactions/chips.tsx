@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { SmilePlus } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import TimeStamp from '../../components/timeStamp';
@@ -115,7 +116,7 @@ export default function MessageReactionsChips() {
                       state="enabled"
                       size="small"
                       ref={(el) => { addButtons.current[m.id] = el; }}
-                      iconName="SmilePlus"
+                      icon={SmilePlus}
                       ariaLabel={`Add reaction to message from ${m.from}`}
                       onClick={() => {
                         if (!m.reactions.some((r) => r.emoji === '❤️' && r.by.includes(me))) toggle(m.id, '❤️');

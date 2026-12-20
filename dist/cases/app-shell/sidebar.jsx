@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { CircleHelp, Globe, Inbox, LogOut, Plus, Send, Settings, Smartphone } from 'lucide-react';
 import AppShell from '../../components/appShell';
 import TitleBar from '../../components/titleBar';
 import Navigation, { NavigationGroup } from '../../components/navigation';
@@ -16,10 +17,10 @@ import useHotkey from '../../components/useHotkey';
 import { Center, Cluster, Stack } from '../../components/layout';
 // The places. The top bar on a phone names the place; the page's own title is the level 1 heading, so a phone never shows the same words twice.
 const places = [
-    { id: 'inbox', label: 'Inbox', icon: 'Inbox', group: 'Mail', page: 'Unread messages', text: 'Ben Carter shared the launch plan. Omar Reyes asked for the new screens by Friday.' },
-    { id: 'sent', label: 'Sent', icon: 'Send', group: 'Mail', page: 'Sent this week', text: 'You sent 4 messages this week.' },
-    { id: 'website', label: 'Website', icon: 'Globe', group: 'Projects', page: 'Home page redesign', text: '12 tasks are open. The next review is on Thursday.' },
-    { id: 'mobile', label: 'Mobile App', icon: 'Smartphone', group: 'Projects', page: 'Version 2 release', text: '5 tasks are open. Dana Lee owns the release.' },
+    { id: 'inbox', label: 'Inbox', icon: Inbox, group: 'Mail', page: 'Unread messages', text: 'Ben Carter shared the launch plan. Omar Reyes asked for the new screens by Friday.' },
+    { id: 'sent', label: 'Sent', icon: Send, group: 'Mail', page: 'Sent this week', text: 'You sent 4 messages this week.' },
+    { id: 'website', label: 'Website', icon: Globe, group: 'Projects', page: 'Home page redesign', text: '12 tasks are open. The next review is on Thursday.' },
+    { id: 'mobile', label: 'Mobile App', icon: Smartphone, group: 'Projects', page: 'Version 2 release', text: '5 tasks are open. Dana Lee owns the release.' },
 ];
 const groups = ['Mail', 'Projects'];
 // A real app reads this from the session.
@@ -83,7 +84,7 @@ export default function AppShellSidebar() {
     const sidebar = (<Navigation aria-label="Main">
       <Paragraph size="body1" measure="none">Acme</Paragraph>
       {groups.map((group) => (<NavigationGroup key={group} label={group}>
-          {places.filter((p) => p.group === group).map((p) => (<MenuItem key={p.id} size="small" label={p.label} iconName={p.icon} href={`/${p.id}`} isSelected={p.id === place.id} aria-current={p.id === place.id ? 'page' : undefined} onClick={(event) => {
+          {places.filter((p) => p.group === group).map((p) => (<MenuItem key={p.id} size="small" label={p.label} icon={p.icon} href={`/${p.id}`} isSelected={p.id === place.id} aria-current={p.id === place.id ? 'page' : undefined} onClick={(event) => {
                     // A real app lets the link go to its page. The example keeps the choice in state.
                     event.preventDefault();
                     setPlaceId(p.id);
@@ -100,10 +101,10 @@ export default function AppShellSidebar() {
       <Popover open={accountOpen} anchorEl={accountAnchor} onClose={() => setAccountOpen(false)} returnFocus>
         <Menu navigable aria-label="Account" width={200}>
           {/* A choice in a Popover does not close the phone menu: close it here. */}
-          <MenuItem size="small" iconName="Settings" label="Settings" onClick={() => { setAccountOpen(false); setNavOpen(false); }}/>
-          <MenuItem size="small" iconName="CircleHelp" label="Help" onClick={() => { setAccountOpen(false); setNavOpen(false); }}/>
+          <MenuItem size="small" icon={Settings} label="Settings" onClick={() => { setAccountOpen(false); setNavOpen(false); }}/>
+          <MenuItem size="small" icon={CircleHelp} label="Help" onClick={() => { setAccountOpen(false); setNavOpen(false); }}/>
           <Line />
-          <MenuItem size="small" iconName="LogOut" label="Log Out" onClick={() => { setAccountOpen(false); setConfirming(true); }}/>
+          <MenuItem size="small" icon={LogOut} label="Log Out" onClick={() => { setAccountOpen(false); setConfirming(true); }}/>
         </Menu>
       </Popover>
       <Modal isOpen={confirming} size="small" title="Log Out" onClose={cancelLogOut} actions={<>
@@ -113,7 +114,7 @@ export default function AppShellSidebar() {
         <Paragraph measure="none">You will need to log in again to use Acme on this device.</Paragraph>
       </Modal>
     </Navigation>);
-    const newMessage = <Button size="medium" type="primary" state="enabled" label="New Message" decoIcon="Plus"/>;
+    const newMessage = <Button size="medium" type="primary" state="enabled" label="New Message" decoIcon={Plus}/>;
     return (<AppShell title={place.label} navOpen={navOpen} onNavOpenChange={setNavOpen} sidebar={sidebar} sidebarHidden={hidden} onSidebarHiddenChange={setHidden}>
       <Stack gap="large">
         <TitleBar title={place.page} actions={newMessage}/>

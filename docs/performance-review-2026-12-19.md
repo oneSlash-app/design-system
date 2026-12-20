@@ -300,7 +300,7 @@ The owner asked for every finding to be fixed in the recommended order. This is 
 - `Alert` passed `"X"` to its close button. `Toaster` shows alerts, so every toast with a close button loaded the icon set.
 - The five examples with the React 18 message passed names themselves. Three of them could pass a component at once. The other two used `Card` (`icon`) and `TabbedPanels` (`decoIcon`), which only took a name. Both, and `Tab`, now also take an icon component or an element, as `Button` already does. A name still works.
 
-About 100 of the 336 examples still pass an icon name somewhere. They work as before. They load the icon set on first use, and on React 18 they can show the same message if a parent updates before the icons arrive. Changing them is a follow-up.
+About 100 of the 336 examples still passed an icon name somewhere at that point. A later change moved all of them to icon components. `MenuItem` and `SearchDialog` results gained a component form for it, and `scripts/case-icons.test.js` fails if a name comes back.
 
 **`ItemList` after finding 5.** Milliseconds for one update (choosing another row), median of 7:
 

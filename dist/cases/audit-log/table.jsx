@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Bot } from 'lucide-react';
+import { Bot, ChevronDown, Download, Search } from 'lucide-react';
 import Toaster, { toast, dismissToast } from '../../components/toaster';
 import TitleBar from '../../components/titleBar';
 import Paragraph from '../../components/paragraph';
@@ -145,14 +145,14 @@ export default function AuditLogTable() {
     }
     // The label is the current choice, and the chevron says it opens a menu, as the case 'Scope picker' says.
     function filterButton(which, label, on, does) {
-        return (<Button ref={which === 'who' ? whoButton : undefined} size="small" type={on ? 'secondary' : 'tertiary'} state={menuOpen && menu === which ? 'selected' : 'enabled'} label={label} actionIcon="ChevronDown" aria-label={`${label}, ${does}`} aria-haspopup="menu" aria-expanded={menuOpen && menu === which} onClickButton={(e) => toggleMenu(which, e.currentTarget)}/>);
+        return (<Button ref={which === 'who' ? whoButton : undefined} size="small" type={on ? 'secondary' : 'tertiary'} state={menuOpen && menu === which ? 'selected' : 'enabled'} label={label} actionIcon={ChevronDown} aria-label={`${label}, ${does}`} aria-haspopup="menu" aria-expanded={menuOpen && menu === which} onClickButton={(e) => toggleMenu(which, e.currentTarget)}/>);
     }
     return (<Center width="page">
       {/* A real app mounts one Toaster near its root. */}
       <Toaster />
       <Stack gap="large">
         <Stack gap="small">
-          <TitleBar title="Audit log" id="audit-log-table-top" actions={<Button size="small" type="secondary" state={found.length === 0 ? 'disabled' : 'enabled'} label="Export CSV" decoIcon="Download" loading={exporting} onClickButton={exportEvents}/>}/>
+          <TitleBar title="Audit log" id="audit-log-table-top" actions={<Button size="small" type="secondary" state={found.length === 0 ? 'disabled' : 'enabled'} label="Export CSV" decoIcon={Download} loading={exporting} onClickButton={exportEvents}/>}/>
           <Paragraph role="status" tone="secondary" size="body2" measure="none">{countLine}</Paragraph>
           {/* Said once, on the page: how long the log is kept, that nobody can change it, and whose clock the times use. */}
           <Paragraph tone="secondary" size="body2" measure="none">
@@ -175,7 +175,7 @@ export default function AuditLogTable() {
           </Surface>) : found.length === 0 ? (
         // The case 'Empty search': what was looked for, and a way to clear it.
         <Surface minHeight="tall" align="center">
-            <EmptyBox size="large" icon="Search" text={`No events match ${parts.join(', ')}`} secondText="Choose another filter, or clear the filters." action={<Button size="medium" type="secondary" state="enabled" label="Clear Filters" onClickButton={clearFilters}/>}/>
+            <EmptyBox size="large" icon={Search} text={`No events match ${parts.join(', ')}`} secondText="Choose another filter, or clear the filters." action={<Button size="medium" type="secondary" state="enabled" label="Clear Filters" onClickButton={clearFilters}/>}/>
           </Surface>) : (
         // Newest first, always. The log has no sort, no More menu and no row action: a row is only read.
         <TableContainer aria-label="Audit log" minWidth="640px">

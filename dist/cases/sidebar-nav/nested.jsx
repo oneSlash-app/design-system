@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { Building2, ChevronDown, ChevronRight, ListChecks, Plus } from 'lucide-react';
 import Navigation, { NavigationGroup } from '../../components/navigation';
 import MenuItem from '../../components/menuItem';
 import Paragraph from '../../components/paragraph';
@@ -75,12 +76,12 @@ export default function SidebarNavNested() {
             const hiddenUnread = hidden ? w.tasks.reduce((sum, t) => sum + (unread[t.id] ?? 0), 0) : 0;
             return (<Stack key={w.id} gap="small">
                   {/* The row that holds the others shows or hides them. It keeps its name; aria-expanded says which. */}
-                  <MenuItem size="small" label={w.name} iconName="Building2" iconRight={hidden ? 'ChevronRight' : 'ChevronDown'} role="button" aria-expanded={!hidden} 
+                  <MenuItem size="small" label={w.name} icon={Building2} iconRight={hidden ? ChevronRight : ChevronDown} role="button" aria-expanded={!hidden} 
             // A closed place keeps its count here, and the name says it.
             tag={hiddenUnread > 0 ? { label: String(hiddenUnread), variant: 'textOnly' } : undefined} aria-label={hiddenUnread > 0 ? `${w.name}, ${hiddenUnread} unread` : undefined} onClick={() => toggleGroup(w.id)}/>
                   {/* Each workspace has its own New Task, so its name says which. In a phone menu, close the menu in this onClick. */}
-                  {!hidden && <MenuItem size="small" level={2} iconName="Plus" label="New Task" aria-label={`New task in ${w.name}`} role="button" onClick={() => newTask(w.id)}/>}
-                  {!hidden && w.tasks.map((t) => (<MenuItem key={t.id} size="small" label={t.label} level={2} iconName="ListChecks" href={`/${w.id}/${t.id}`} isSelected={t.id === currentId} aria-current={t.id === currentId ? 'page' : undefined} tag={(unread[t.id] ?? 0) > 0 ? { label: String(unread[t.id]), variant: 'textOnly' } : undefined} aria-label={(unread[t.id] ?? 0) > 0 ? `${t.label}, ${unread[t.id]} unread` : undefined} onClick={(event) => {
+                  {!hidden && <MenuItem size="small" level={2} icon={Plus} label="New Task" aria-label={`New task in ${w.name}`} role="button" onClick={() => newTask(w.id)}/>}
+                  {!hidden && w.tasks.map((t) => (<MenuItem key={t.id} size="small" label={t.label} level={2} icon={ListChecks} href={`/${w.id}/${t.id}`} isSelected={t.id === currentId} aria-current={t.id === currentId ? 'page' : undefined} tag={(unread[t.id] ?? 0) > 0 ? { label: String(unread[t.id]), variant: 'textOnly' } : undefined} aria-label={(unread[t.id] ?? 0) > 0 ? `${t.label}, ${unread[t.id]} unread` : undefined} onClick={(event) => {
                         event.preventDefault();
                         open(t.id);
                     }}/>))}

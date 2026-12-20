@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { CircleHelp, LogOut, Settings } from 'lucide-react';
 import Modal from '../../components/modal';
 import Heading from '../../components/heading';
 import Paragraph from '../../components/paragraph';
@@ -82,11 +83,11 @@ export default function AccountMenuExample() {
       </Stack>
       <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>
         <Menu navigable aria-label="Account" width={200}>
-          <MenuItem size="small" iconName="Settings" label="Settings" onClick={() => go('Settings')}/>
-          <MenuItem size="small" iconName="CircleHelp" label="Help" onClick={() => go('Help')}/>
+          <MenuItem size="small" icon={Settings} label="Settings" onClick={() => go('Settings')}/>
+          <MenuItem size="small" icon={CircleHelp} label="Help" onClick={() => go('Help')}/>
           <Line />
           {/* Log Out is last. It destroys nothing, so it is a plain item, not a danger one. */}
-          <MenuItem size="small" iconName="LogOut" label="Log Out" onClick={askToLogOut}/>
+          <MenuItem size="small" icon={LogOut} label="Log Out" onClick={askToLogOut}/>
         </Menu>
       </Popover>
       <Modal isOpen={confirming} size="small" title="Log Out" onClose={cancel} actions={<>

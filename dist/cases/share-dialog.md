@@ -48,6 +48,7 @@ Uses: `Button`, `Center`, `Cluster`, `CopyField`, `Form`, `Heading`, `List`, `Mo
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Share2 } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Modal from 'oneslash-design-system/components/modal';
 import Heading from 'oneslash-design-system/components/heading';
@@ -233,7 +234,7 @@ export default function ShareDialogPeopleAndLink() {
       <Stack gap="large">
         <Cluster justify="between">
           <Heading level={1} size="h5">Q3 report</Heading>
-          <Button size="small" type="secondary" state="enabled" label="Share" decoIcon="Share2" onClickButton={handleOpen} />
+          <Button size="small" type="secondary" state="enabled" label="Share" decoIcon={Share2} onClickButton={handleOpen} />
         </Cluster>
         <Paragraph measure="none">Revenue, new accounts and churn for July to September.</Paragraph>
       </Stack>
@@ -341,6 +342,7 @@ Uses: `Alert`, `Button`, `Center`, `Cluster`, `CopyField`, `Heading`, `List`, `M
 ```tsx
 'use client';
 import { useState } from 'react';
+import { Share2 } from 'lucide-react';
 import Modal from 'oneslash-design-system/components/modal';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
@@ -373,7 +375,7 @@ export default function ShareDialogViewOnly() {
         <Cluster justify="between">
           <Heading level={1} size="h5">Q3 report</Heading>
           {/* 'Share' stays for a person who cannot share: they can still see who has access and copy the link. */}
-          <Button size="small" type="secondary" state="enabled" label="Share" decoIcon="Share2" onClickButton={() => setOpen(true)} />
+          <Button size="small" type="secondary" state="enabled" label="Share" decoIcon={Share2} onClickButton={() => setOpen(true)} />
         </Cluster>
         <Paragraph measure="none">Revenue, new accounts and churn for July to September.</Paragraph>
       </Stack>

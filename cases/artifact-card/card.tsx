@@ -1,6 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
-import { Bot, FileText } from 'lucide-react';
+import { Bot, FileText, MessageSquare } from 'lucide-react';
 import AppShell from '../../components/appShell';
 import SidePane, { type SidePaneHandle } from '../../components/sidePane';
 import Navigation from '../../components/navigation';
@@ -45,7 +45,7 @@ const sidebar = (
     <MenuItem
       size="small"
       label="Launch plan"
-      iconName="MessageSquare"
+      icon={MessageSquare}
       href="/launch-plan"
       isSelected
       aria-current="page"

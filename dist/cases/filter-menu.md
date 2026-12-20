@@ -34,6 +34,7 @@ Uses: `Center`, `Cluster`, `Heading`, `IconButton`, `Menu`, `MenuItem`, `Paragra
 ```tsx
 'use client';
 import { useState } from 'react';
+import { ListFilter } from 'lucide-react';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import IconButton from 'oneslash-design-system/components/iconButton';
@@ -82,7 +83,7 @@ export default function FilterMenuPresets() {
               color={value === 'all' ? 'iconOnly' : 'secondary'}
               state={open ? 'selected' : 'enabled'}
               size="small"
-              iconName="ListFilter"
+              icon={ListFilter}
               ariaLabel={`Filter by date: ${current.current}`}
               aria-haspopup="menu"
               aria-expanded={open}
@@ -120,6 +121,7 @@ Uses: `Center`, `Cluster`, `Heading`, `IconButton`, `Line`, `Menu`, `MenuItem`, 
 ```tsx
 'use client';
 import { useState } from 'react';
+import { ListFilter, X } from 'lucide-react';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import IconButton from 'oneslash-design-system/components/iconButton';
@@ -167,7 +169,7 @@ export default function FilterMenuWithClear() {
               color={current ? 'secondary' : 'iconOnly'}
               state={open ? 'selected' : 'enabled'}
               size="small"
-              iconName="ListFilter"
+              icon={ListFilter}
               ariaLabel={current ? `Filter messages: ${current.current}` : 'Filter messages'}
               aria-haspopup="menu"
               aria-expanded={open}
@@ -193,7 +195,7 @@ export default function FilterMenuWithClear() {
           ))}
           {/* Clear is last, and shows only while a filter is on. */}
           {current && <Line />}
-          {current && <MenuItem size="small" iconName="X" label="Clear Filter" onClick={() => choose(null)} />}
+          {current && <MenuItem size="small" icon={X} label="Clear Filter" onClick={() => choose(null)} />}
         </Menu>
       </Popover>
     </Center>

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
 import IconButton from '../../components/iconButton';
 import Tooltip from '../../components/tooltip';
 import Popover from '../../components/popover';
@@ -13,10 +14,10 @@ import { Cluster, Stack } from '../../components/layout';
 
 type Mode = 'light' | 'dark' | 'system';
 
-const modes: { value: Mode; label: string; icon: 'Sun' | 'Moon' | 'Monitor' }[] = [
-  { value: 'light', label: 'Light', icon: 'Sun' },
-  { value: 'dark', label: 'Dark', icon: 'Moon' },
-  { value: 'system', label: 'System', icon: 'Monitor' },
+const modes: { value: Mode; label: string; icon: LucideIcon }[] = [
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
+  { value: 'system', label: 'System', icon: Monitor },
 ];
 
 export default function ThemeSwitcherMenu() {
@@ -36,7 +37,7 @@ export default function ThemeSwitcherMenu() {
               color="iconOnly"
               state={open ? 'selected' : 'enabled'}
               size="medium"
-              iconName={current.icon}
+              icon={current.icon}
               ariaLabel={`Theme: ${current.label}`}
               aria-haspopup="menu"
               aria-expanded={open}
@@ -58,7 +59,7 @@ export default function ThemeSwitcherMenu() {
             <MenuItem
               key={m.value}
               size="small"
-              iconName={m.icon}
+              icon={m.icon}
               label={m.label}
               isSelected={m.value === mode}
               role="menuitemradio"

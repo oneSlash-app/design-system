@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { FileText, House, Lock, Settings } from 'lucide-react';
 import AppShell from '../../components/appShell';
 import Navigation from '../../components/navigation';
 import MenuItem from '../../components/menuItem';
@@ -13,9 +14,9 @@ import { Stack } from '../../components/layout';
 // The places a member can open. Billing is for admins, so it is not in the list:
 // the person reached it by a link, and the page says why they cannot see it.
 const places = [
-  { label: 'Home', icon: 'House', href: '/' },
-  { label: 'Invoices', icon: 'FileText', href: '/invoices' },
-  { label: 'Settings', icon: 'Settings', href: '/settings' },
+  { label: 'Home', icon: House, href: '/' },
+  { label: 'Invoices', icon: FileText, href: '/invoices' },
+  { label: 'Settings', icon: Settings, href: '/settings' },
 ];
 
 const sidebar = (
@@ -26,7 +27,7 @@ const sidebar = (
         key={p.href}
         size="small"
         label={p.label}
-        iconName={p.icon}
+        icon={p.icon}
         href={p.href}
         isSelected={false}
         // A real app lets the link go to its page.
@@ -47,7 +48,7 @@ export default function NoAccessPage() {
         <Surface minHeight="tall" align="center">
           <EmptyBox
             size="large"
-            icon="Lock"
+            icon={Lock}
             text="You do not have access to Billing"
             secondText="Ask an admin: Dana Lee"
             action={<Button size="medium" type="secondary" state="enabled" label="Go Home" href="/" />}

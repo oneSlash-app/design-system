@@ -36,6 +36,7 @@ Uses: `Alert`, `Button`, `Center`, `Cluster`, `Modal`, `Paragraph`, `SettingsSec
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Alert from 'oneslash-design-system/components/alert';
 import Modal from 'oneslash-design-system/components/modal';
@@ -103,7 +104,7 @@ export default function PaymentMethodOnFile() {
           <Stack gap="medium" align="start">
             <Paragraph measure="none">No payment method.</Paragraph>
             {/* A real app hands off to its payment provider's own page here. The page never takes card details. */}
-            <Button ref={addRef} size="small" type="secondary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
+            <Button ref={addRef} size="small" type="secondary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon={ExternalLink} href="https://acme.example/billing/payment-method" openInNewTab />
           </Stack>
         ) : (
           <Stack gap="medium">
@@ -119,7 +120,7 @@ export default function PaymentMethodOnFile() {
                 </Stack>
                 <Cluster gap="small">
                   {/* Updating the card happens on the provider's page, so Update is a link out. */}
-                  <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={`Update ${name}, opens in a new tab`} actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
+                  <Button size="small" type="tertiary" state="enabled" label="Update" aria-label={`Update ${name}, opens in a new tab`} actionIcon={ExternalLink} href="https://acme.example/billing/payment-method" openInNewTab />
                   {!planNeedsCard && (
                     <Button size="small" type="tertiary" state="enabled" label="Remove" aria-label={`Remove ${name}`} onClickButton={() => setConfirming(true)} />
                   )}
@@ -158,6 +159,7 @@ Uses: `Button`, `Center`, `Paragraph`, `SettingsSection`, `Stack`
 
 ```tsx
 'use client';
+import { ExternalLink } from 'lucide-react';
 import Paragraph from 'oneslash-design-system/components/paragraph';
 import Button from 'oneslash-design-system/components/button';
 import SettingsSection from 'oneslash-design-system/components/settingsSection';
@@ -171,7 +173,7 @@ export default function PaymentMethodNone() {
           <Paragraph measure="none">No payment method.</Paragraph>
           <Paragraph tone="secondary" size="body2" measure="none">Acme is on Free, so it needs none. Add one to upgrade.</Paragraph>
           {/* A real app hands off to its payment provider's own page here. The page never takes card details. */}
-          <Button size="small" type="secondary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon="ExternalLink" href="https://acme.example/billing/payment-method" openInNewTab />
+          <Button size="small" type="secondary" state="enabled" label="Add Payment Method" aria-label="Add payment method, opens in a new tab" actionIcon={ExternalLink} href="https://acme.example/billing/payment-method" openInNewTab />
         </Stack>
       </SettingsSection>
     </Center>

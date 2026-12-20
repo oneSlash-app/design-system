@@ -41,6 +41,7 @@ Uses: `Alert`, `Button`, `Cluster`, `EmptyBox`, `Heading`, `IconButton`, `ItemLi
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ListFilter, Search, X } from 'lucide-react';
 import ItemList from 'oneslash-design-system/components/itemList';
 import { SettingsLayout } from 'oneslash-design-system/components/settingsSection';
 import Heading from 'oneslash-design-system/components/heading';
@@ -191,7 +192,7 @@ export default function LinkedItemArrivalInAList() {
   ) : (
     <EmptyBox
       size="small"
-      icon="Search"
+      icon={Search}
       text={words !== '' ? `No ${status ? `${status.toLowerCase()} ` : ''}threads match "${words}"` : `No ${status?.toLowerCase()} threads`}
       secondText={words !== '' ? 'Check the spelling, or search for fewer words.' : 'Choose another status, or clear the filter.'}
       action={<Button size="small" type="secondary" state="enabled" label={status !== null ? 'Clear Filter' : 'Clear Search'} onClickButton={clearFilter} />}
@@ -218,7 +219,7 @@ export default function LinkedItemArrivalInAList() {
                     color={words !== '' ? 'secondary' : 'iconOnly'}
                     state={searchOpen ? 'selected' : 'enabled'}
                     size="small"
-                    iconName="Search"
+                    icon={Search}
                     ariaLabel={words !== '' ? `Search: ${words}` : 'Search'}
                     aria-haspopup="dialog"
                     aria-expanded={searchOpen}
@@ -234,7 +235,7 @@ export default function LinkedItemArrivalInAList() {
                     color={status ? 'secondary' : 'iconOnly'}
                     state={filterOpen ? 'selected' : 'enabled'}
                     size="small"
-                    iconName="ListFilter"
+                    icon={ListFilter}
                     ariaLabel={status ? `Filter by status: ${status}` : 'Filter by status'}
                     aria-haspopup="menu"
                     aria-expanded={filterOpen}
@@ -266,7 +267,7 @@ export default function LinkedItemArrivalInAList() {
             navWidth="wide"
             nav={list}
             showContent={showDetail}
-            back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Threads" onClickButton={() => setShowDetail(false)} />}
+            back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Threads" onClickButton={() => setShowDetail(false)} />}
           >
             {open && (
               <>
@@ -320,7 +321,7 @@ export default function LinkedItemArrivalInAList() {
             <MenuItem key={s} size="small" label={s} isSelected={s === status} role="menuitemradio" onClick={() => chooseStatus(s)} />
           ))}
           {status && <Line />}
-          {status && <MenuItem size="small" iconName="X" label="Clear Filter" onClick={() => chooseStatus(null)} />}
+          {status && <MenuItem size="small" icon={X} label="Clear Filter" onClick={() => chooseStatus(null)} />}
         </Menu>
       </Popover>
     </PageShell>

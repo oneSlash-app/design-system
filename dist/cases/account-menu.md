@@ -30,6 +30,7 @@ Uses: `Button`, `Center`, `Cluster`, `Heading`, `Line`, `Menu`, `MenuItem`, `Mod
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { CircleHelp, LogOut, Settings } from 'lucide-react';
 import Modal from 'oneslash-design-system/components/modal';
 import Heading from 'oneslash-design-system/components/heading';
 import Paragraph from 'oneslash-design-system/components/paragraph';
@@ -135,11 +136,11 @@ export default function AccountMenuExample() {
       </Stack>
       <Popover open={open} anchorEl={anchor} onClose={() => setOpen(false)} returnFocus>
         <Menu navigable aria-label="Account" width={200}>
-          <MenuItem size="small" iconName="Settings" label="Settings" onClick={() => go('Settings')} />
-          <MenuItem size="small" iconName="CircleHelp" label="Help" onClick={() => go('Help')} />
+          <MenuItem size="small" icon={Settings} label="Settings" onClick={() => go('Settings')} />
+          <MenuItem size="small" icon={CircleHelp} label="Help" onClick={() => go('Help')} />
           <Line />
           {/* Log Out is last. It destroys nothing, so it is a plain item, not a danger one. */}
-          <MenuItem size="small" iconName="LogOut" label="Log Out" onClick={askToLogOut} />
+          <MenuItem size="small" icon={LogOut} label="Log Out" onClick={askToLogOut} />
         </Menu>
       </Popover>
       <Modal

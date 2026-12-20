@@ -126,7 +126,7 @@ Uses: `Button`, `Center`, `Cluster`, `Composer`, `FileChip`, `Heading`, `IconBut
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Bot } from 'lucide-react';
+import { Bot, Paperclip } from 'lucide-react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
 import Tag from 'oneslash-design-system/components/tag';
@@ -343,7 +343,7 @@ export default function MessageComposerWithTools() {
           tools={
             <>
               <Tooltip title="Attach files">
-                <IconButton color="iconOnly" state="enabled" size="small" iconName="Paperclip" ariaLabel="Attach files" onClick={attach} />
+                <IconButton color="iconOnly" state="enabled" size="small" icon={Paperclip} ariaLabel="Attach files" onClick={attach} />
               </Tooltip>
               <Tooltip title="Mention the agent">
                 <IconButton

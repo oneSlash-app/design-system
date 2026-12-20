@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { ChevronLeft } from 'lucide-react';
 import Message from '../../components/message';
 import UserImage from '../../components/userImage';
 import Tag from '../../components/tag';
@@ -66,7 +67,7 @@ export default function CommentThreadThread() {
         <TitleBar
           level={2}
           title="Thread"
-          back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Comments" />}
+          back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Comments" />}
           meta={
             <>
               {comment.place}

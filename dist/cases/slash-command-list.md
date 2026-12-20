@@ -34,6 +34,7 @@ Uses: `Center`, `Composer`, `Heading`, `Menu`, `MenuItem`, `Message`, `Paragraph
 ```tsx
 'use client';
 import { useEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
+import { SquareSlash } from 'lucide-react';
 import Message from 'oneslash-design-system/components/message';
 import UserImage from 'oneslash-design-system/components/userImage';
 import TimeStamp from 'oneslash-design-system/components/timeStamp';
@@ -222,7 +223,7 @@ export default function SlashCommandListInComposer() {
                     isActive={i === active}
                     aria-selected={i === active}
                     size="small"
-                    iconName="SquareSlash"
+                    icon={SquareSlash}
                     // MenuItem has no mono label, so the command is plain text.
                     label={`/${c.name}`}
                     secondLabel={c.does}

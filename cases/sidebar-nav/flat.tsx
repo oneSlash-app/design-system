@@ -1,19 +1,20 @@
 'use client';
 import { useState } from 'react';
+import { AtSign, Inbox, ListChecks, Plus, Send, type LucideIcon } from 'lucide-react';
 import Navigation, { NavigationGroup } from '../../components/navigation';
 import MenuItem from '../../components/menuItem';
 import Paragraph from '../../components/paragraph';
 import { Center, Stack } from '../../components/layout';
 
-type Place = { id: string; label: string; icon: string; group: string };
+type Place = { id: string; label: string; icon: LucideIcon; group: string };
 
 const initialPlaces: Place[] = [
-  { id: 'inbox', label: 'Inbox', icon: 'Inbox', group: 'Mail' },
-  { id: 'mentions', label: 'Mentions', icon: 'AtSign', group: 'Mail' },
-  { id: 'sent', label: 'Sent', icon: 'Send', group: 'Mail' },
-  { id: 'launch', label: 'Launch plan', icon: 'ListChecks', group: 'Tasks' },
-  { id: 'review', label: 'Design review', icon: 'ListChecks', group: 'Tasks' },
-  { id: 'pricing', label: 'Pricing page', icon: 'ListChecks', group: 'Tasks' },
+  { id: 'inbox', label: 'Inbox', icon: Inbox, group: 'Mail' },
+  { id: 'mentions', label: 'Mentions', icon: AtSign, group: 'Mail' },
+  { id: 'sent', label: 'Sent', icon: Send, group: 'Mail' },
+  { id: 'launch', label: 'Launch plan', icon: ListChecks, group: 'Tasks' },
+  { id: 'review', label: 'Design review', icon: ListChecks, group: 'Tasks' },
+  { id: 'pricing', label: 'Pricing page', icon: ListChecks, group: 'Tasks' },
 ];
 
 const groups = ['Mail', 'Tasks'];
@@ -39,7 +40,7 @@ export default function SidebarNavFlat() {
   function newTask() {
     const id = `new-${created + 1}`;
     setCreated(created + 1);
-    setPlaces((all) => [{ id, label: `New task ${created + 1}`, icon: 'ListChecks', group: 'Tasks' }, ...all]);
+    setPlaces((all) => [{ id, label: `New task ${created + 1}`, icon: ListChecks, group: 'Tasks' }, ...all]);
     setCurrentId(id);
   }
 
@@ -49,7 +50,7 @@ export default function SidebarNavFlat() {
         <Navigation aria-label="Main">
           {groups.map((group) => (
             <NavigationGroup key={group} label={group}>
-              {group === 'Tasks' && <MenuItem size="small" iconName="Plus" label="New Task" role="button" onClick={newTask} />}
+              {group === 'Tasks' && <MenuItem size="small" icon={Plus} label="New Task" role="button" onClick={newTask} />}
               {places.filter((p) => p.group === group).map((p) => {
                 const count = unread[p.id] ?? 0;
                 return (
@@ -57,7 +58,7 @@ export default function SidebarNavFlat() {
                     key={p.id}
                     size="small"
                     label={p.label}
-                    iconName={p.icon}
+                    icon={p.icon}
                     href={`/${p.id}`}
                     isSelected={p.id === current.id}
                     aria-current={p.id === current.id ? 'page' : undefined}

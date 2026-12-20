@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { ChevronLeft, Reply } from 'lucide-react';
 import ItemList from '../../components/itemList';
 import { SettingsLayout } from '../../components/settingsSection';
 import Heading from '../../components/heading';
@@ -38,7 +39,7 @@ export default function MasterDetailSplit() {
     return (<PageShell>
       <Stack gap="xlarge">
         <Heading level={1} size="h5">Inbox</Heading>
-        <SettingsLayout navWidth="wide" nav={list} showContent={showDetail} back={<Button size="small" type="tertiary" state="enabled" decoIcon="ChevronLeft" label="Back to Inbox" onClickButton={() => setShowDetail(false)}/>}>
+        <SettingsLayout navWidth="wide" nav={list} showContent={showDetail} back={<Button size="small" type="tertiary" state="enabled" decoIcon={ChevronLeft} label="Back to Inbox" onClickButton={() => setShowDetail(false)}/>}>
           <Stack gap="small">
             <Heading level={2} size="h6">{message.subject}</Heading>
             <Paragraph tone="secondary" size="body2" measure="none">{message.from}, {message.time}</Paragraph>
@@ -47,7 +48,7 @@ export default function MasterDetailSplit() {
             {message.body.map((paragraph) => (<Paragraph key={paragraph} measure="none">{paragraph}</Paragraph>))}
           </Stack>
           <Cluster>
-            <Button size="medium" type="primary" state="enabled" label="Reply" decoIcon="Reply"/>
+            <Button size="medium" type="primary" state="enabled" label="Reply" decoIcon={Reply}/>
           </Cluster>
         </SettingsLayout>
       </Stack>

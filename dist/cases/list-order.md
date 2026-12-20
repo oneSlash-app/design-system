@@ -131,6 +131,7 @@ Uses: `Center`, `Cluster`, `Heading`, `IconButton`, `Menu`, `MenuItem`, `Popover
 ```tsx
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, Ellipsis } from 'lucide-react';
 import Toaster, { toast, dismissToast } from 'oneslash-design-system/components/toaster';
 import Heading from 'oneslash-design-system/components/heading';
 import IconButton from 'oneslash-design-system/components/iconButton';
@@ -249,7 +250,7 @@ export default function ListOrderMenu() {
                       color="iconOnly"
                       state={menuOpen && menuRow?.id === r.id ? 'selected' : 'enabled'}
                       size="small"
-                      iconName="Ellipsis"
+                      icon={Ellipsis}
                       ariaLabel={`More actions for ${r.name}`}
                       aria-haspopup="menu"
                       aria-expanded={menuOpen && menuRow?.id === r.id}
@@ -268,8 +269,8 @@ export default function ListOrderMenu() {
         {/* A real app's menu holds the row's other actions too, with a destructive one last, as the case 'More menu' says. */}
         <Menu navigable aria-label={menuRow ? `Actions for ${menuRow.name}` : 'Report actions'} width={200}>
           {/* The entry at an end is disabled, not hidden, so the menu keeps its shape. */}
-          <MenuItem size="small" iconName="ArrowUp" label="Move Up" disabled={menuAt <= 0} onClick={() => move(-1)} />
-          <MenuItem size="small" iconName="ArrowDown" label="Move Down" disabled={menuAt === reports.length - 1} onClick={() => move(1)} />
+          <MenuItem size="small" icon={ArrowUp} label="Move Up" disabled={menuAt <= 0} onClick={() => move(-1)} />
+          <MenuItem size="small" icon={ArrowDown} label="Move Down" disabled={menuAt === reports.length - 1} onClick={() => move(1)} />
         </Menu>
       </Popover>
     </Center>

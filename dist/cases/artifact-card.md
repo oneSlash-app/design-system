@@ -28,7 +28,7 @@ Uses: `AppShell`, `Grid`, `Heading`, `MenuItem`, `Message`, `Navigation`, `Parag
 ```tsx
 'use client';
 import { useRef, useState } from 'react';
-import { Bot, FileText } from 'lucide-react';
+import { Bot, FileText, MessageSquare } from 'lucide-react';
 import AppShell from 'oneslash-design-system/components/appShell';
 import SidePane, { type SidePaneHandle } from 'oneslash-design-system/components/sidePane';
 import Navigation from 'oneslash-design-system/components/navigation';
@@ -73,7 +73,7 @@ const sidebar = (
     <MenuItem
       size="small"
       label="Launch plan"
-      iconName="MessageSquare"
+      icon={MessageSquare}
       href="/launch-plan"
       isSelected
       aria-current="page"
