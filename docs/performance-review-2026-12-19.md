@@ -312,6 +312,16 @@ About 100 of the 336 examples still passed an icon name somewhere at that point.
 
 Mount times did not change. What is left at 2000 rows is the two layout reads per row, which the slide needs, and the handles the rows draw. Memoizing the row is the next step if a list of that size ever ships.
 
+**`ItemList` with memoized rows.** A later change made each row its own memoized part. A row renders again only when something it shows has changed. Its handlers read the list's latest state when an event comes in, so a new `onSelect`, `onReorder` or `rowAction` object on every render does not undo it. Milliseconds for one update, median of 7, same machine and run:
+
+| Rows | Plain before | after | `onReorder` before | after | `onReorder` + `rowAction` before | after |
+| --- | --- | --- | --- | --- | --- | --- |
+| 100 | 2.7 | 1.1 | 4.7 | 1.5 | 3.0 | 0.9 |
+| 500 | 4.0 | 0.9 | 8.7 | 1.8 | 11.2 | 1.9 |
+| 2000 | 12.7 | 2.0 | 34.0 | 5.1 | 46.5 | 5.3 |
+
+Mount and unmount times are the same within noise. The two layout reads per row are still made on each update. One limit: a `rowAction.icon` given as a new element on every render (`icon: <Archive />` written inline) makes every row render again. Pass the component (`icon: Archive`) or keep the element between renders.
+
 **Checks on the fixed code.** `npm test` 1434 of 1434, contrast 0 failed, `dist/` and `native/` rebuilt. Server render of 336 examples: 0 errors. Strict mode and unmount: 0 errors and nothing left behind. The browser suites are in the pull request text.
 
 ## Findings 6, 7 and 8, on their own branch

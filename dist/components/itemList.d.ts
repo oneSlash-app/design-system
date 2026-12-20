@@ -26,7 +26,7 @@ export type ReorderLabels = {
 export interface RowAction {
     /** The action's word, 'Archive'. With the row's label it names the button: 'Archive Budget review'. */
     label: string;
-    /** An icon component, e.g. `Archive` from `lucide-react`, or an element */
+    /** An icon component, e.g. `Archive` from `lucide-react`, or an element. A component, or an element kept between renders, lets the rows skip renders that change nothing in them. */
     icon: IconComponent | React.ReactElement;
     /**
      * Called once with the row's id, on a press of the button or when a swipe is let go. Take the row out of `items` and it
