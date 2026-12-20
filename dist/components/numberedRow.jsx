@@ -12,7 +12,8 @@ export default function NumberedRow({ index, title, children, proof, visual }) {
         <h3 className="text-h5 text-fg-primary md:text-h4">{title}</h3>
         {children && (<div className="flex max-w-measure-body flex-col gap-large text-body1 text-fg-secondary">{children}</div>)}
         {proof && (<p className="flex items-start gap-medium text-body2 text-fg-primary">
-            <Icon icon={Check} size="small" color="success" className="mt-0.5 shrink-0"/>
+            {/* An element, not the component: this part runs on the server, and a function cannot cross to a client part */}
+            <Icon icon={<Check />} size="small" color="success" className="mt-0.5 shrink-0"/>
             {proof}
           </p>)}
       </div>

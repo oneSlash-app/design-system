@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.46.1] - 2026-12-19
+
+### Fixed
+
+- `NumberedRow` with `proof` broke the build of a page that renders it on the server, since 2.45.0. Next.js said "Functions cannot be passed directly to Client Components". It now hands its check icon over as an element.
+- `Breadcrumb` had the same fault for its separator when rendered on the server. Fixed the same way.
+- A new test fails when a part that can run on the server hands an icon component to another part.
+
 ## [2.46.0] - 2026-12-19
 
 A smaller package. Apps that follow the README need no change.
