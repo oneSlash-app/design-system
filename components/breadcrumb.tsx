@@ -36,7 +36,7 @@ export default function Breadcrumb({ items, 'aria-label': ariaLabel = 'Breadcrum
                 {item.label}
               </Link>
             )}
-            {i < last && <Icon icon={ChevronRight} size="small" color="secondary" className="shrink-0" />}
+            {i < last && <Icon icon={<ChevronRight />} size="small" color="secondary" className="shrink-0" />}
           </li>
         ))}
       </ol>
