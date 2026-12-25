@@ -36,6 +36,7 @@ test('RollText keeps spaces and moves only without reduced motion', () => {
 });
 
 // SiteHeader: surface, linksAlign, linkMotion
+// The SiteHeader fixtures differ from that release in one class: since 2.47.2 a bar with no Menu starts with `pl-4`, not `pl-2`.
 const headerFull = headerCases.find(([name]) => name === 'full')[1]();
 
 test('SiteHeader without the new props matches 2.38.0 byte for byte', async () => {

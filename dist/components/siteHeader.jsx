@@ -200,7 +200,8 @@ export default function SiteHeader({ brand, links, actions, phoneAction, nav, se
         <a href={`#${mainId}`} className={`sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[var(--os-z-tooltip)] focus:rounded-control focus:bg-background-elevated focus:px-3 focus:py-2 focus:text-body2 focus:text-fg-primary focus:shadow-overlay ${focusRing}`}>
           {skipLabel}
         </a>
-        <div className="mx-auto flex w-full max-w-page-wide items-center gap-2 py-2 pl-2 pr-4 md:gap-4 md:px-xxlarge">
+        {/* Below md the bar starts 8px in, because the Menu IconButton has its own 4px padding. With no menu the brand starts 16px in, as the `nav` row and the end of the bar do. */}
+        <div className={`mx-auto flex w-full max-w-page-wide items-center gap-2 py-2 ${hasMenu ? 'pl-2' : 'pl-4'} pr-4 md:gap-4 md:px-xxlarge`}>
           {hasMenu && (<div className="shrink-0 md:hidden">
               <IconButton color="iconOnly" state="enabled" size="medium" icon={Menu} ariaLabel={menuLabel} aria-expanded={menuOpen} aria-controls={drawerId} onClick={() => setMenuOpen(true)}/>
             </div>)}

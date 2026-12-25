@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.47.2] - 2026-12-24
+
+### Fixed
+
+- `SiteHeader`: below `md`, a bar with no Menu IconButton (no `links`, no `actions` and no `sectionLinks`) now starts 16px in, not 8px. The 8px is right for the IconButton, which has its own padding, but it put a brand with no button beside it too close to the edge of the window, and out of line with the `nav` row under it. A bar with a Menu, and every bar from `md`, is unchanged.
+
 ## [2.47.1] - 2026-12-19
 
 ### Changed

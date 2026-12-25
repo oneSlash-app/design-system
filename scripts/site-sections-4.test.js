@@ -1,4 +1,5 @@
 // Site sections batch 4 (moving parts). Released markup comes from scripts/fixtures/moving-parts-2.41.0.json.
+// The SiteHeader fixtures differ from that release in one class: since 2.47.2 a bar with no Menu starts with `pl-4`, not `pl-2`.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
