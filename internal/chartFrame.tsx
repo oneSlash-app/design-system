@@ -31,6 +31,8 @@ export interface ChartFrameProps {
   summary: string;
   /** The highlighted point in words ('Nov 14: 58 comments'), or '' when none is chosen */
   readout: string;
+  /** The longest readout, to keep its height free when it can wrap */
+  readoutRoom?: string;
   loading?: boolean;
   /** No point has a value: the empty text shows in the plot's place and there is no table */
   empty?: boolean;
@@ -47,19 +49,30 @@ export interface ChartFrameProps {
 
 // The frame both charts share: the title, the summary, the legend, a polite readout line, the plot,
 // and 'Show Table' with the exact values. Not exported from the package; BarChart and LineChart use it.
-export default function ChartFrame({ id, title, summary, readout, loading = false, empty = false, emptyText, table, plot, height, legend, footer }: ChartFrameProps) {
+export default function ChartFrame({ id, title, summary, readout, readoutRoom, loading = false, empty = false, emptyText, table, plot, height, legend, footer }: ChartFrameProps) {
   const [open, setOpen] = useState(false);
   const titleId = `${id}-title`;
   const tableId = `${id}-table`;
   const ready = !loading && !empty;
+  // Kept mounted so each change is announced; it holds a line's height so the plot does not move
+  const status = (
+    <p role="status" aria-live="polite" className={`min-h-[1.3125rem] break-words text-body2 text-fg-primary${readoutRoom ? ' col-start-1 row-start-1' : ''}`}>{ready ? readout : ''}</p>
+  );
 
   return (
     <figure id={id} aria-labelledby={titleId} aria-busy={loading || undefined} className="flex w-full min-w-0 flex-col gap-small">
       <Heading level={3} size="subtitle1" id={titleId}>{title}</Heading>
       <p id={`${id}-summary`} className="text-body2 text-fg-secondary">{summary}</p>
       {legend}
-      {/* Kept mounted so each change is announced; it holds a line's height so the plot does not move */}
-      <p role="status" aria-live="polite" className="min-h-[1.3125rem] break-words text-body2 text-fg-primary">{ready ? readout : ''}</p>
+      {readoutRoom ? (
+        // A long readout may wrap: an unseen copy of the longest one holds its height, outside the live region
+        <div className="grid">
+          <p aria-hidden="true" className="invisible col-start-1 row-start-1 break-words text-body2">{readoutRoom}</p>
+          {status}
+        </div>
+      ) : (
+        status
+      )}
       {loading ? (
         // The plot's frame with the Skeleton in the drawing's place, so nothing moves when it loads
         <div className={plotTop}>

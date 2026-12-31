@@ -15,6 +15,8 @@ export interface ChartFrameProps {
     summary: string;
     /** The highlighted point in words ('Nov 14: 58 comments'), or '' when none is chosen */
     readout: string;
+    /** The longest readout, to keep its height free when it can wrap */
+    readoutRoom?: string;
     loading?: boolean;
     /** No point has a value: the empty text shows in the plot's place and there is no table */
     empty?: boolean;
@@ -28,4 +30,4 @@ export interface ChartFrameProps {
     /** After the plot, before 'Show Table' */
     footer?: React.ReactNode;
 }
-export default function ChartFrame({ id, title, summary, readout, loading, empty, emptyText, table, plot, height, legend, footer }: ChartFrameProps): React.JSX.Element;
+export default function ChartFrame({ id, title, summary, readout, readoutRoom, loading, empty, emptyText, table, plot, height, legend, footer }: ChartFrameProps): React.JSX.Element;

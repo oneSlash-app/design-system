@@ -127,8 +127,8 @@ The hosted server answers for the version the docs site runs, which may differ f
 A plain HTML page, such as a claude.ai artifact, cannot import from npm. `dist/browser/` holds the package as files a page loads with two tags, from a CDN copy of the npm package. Name the version you want in the address:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/oneslash-design-system@2.47.2/dist/browser/ods-default.css">
-<script src="https://cdn.jsdelivr.net/npm/oneslash-design-system@2.47.2/dist/browser/ods.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/oneslash-design-system@2.48.0/dist/browser/ods-default.css">
+<script src="https://cdn.jsdelivr.net/npm/oneslash-design-system@2.48.0/dist/browser/ods.js"></script>
 ```
 
 - `ods.js` puts every part on `window.OneSlash`, with React 18 inside. `OneSlash.createRoot` mounts a tree. `OneSlash.html` writes markup without JSX: `` html`<${Button} label="Save" />` ``.

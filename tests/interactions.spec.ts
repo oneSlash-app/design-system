@@ -6116,11 +6116,32 @@ test.describe('BarChart', () => {
     const looks = await swatches.evaluateAll((els) => els.map((el) => {
       const c = getComputedStyle(el);
       const canvas = getComputedStyle(document.body).backgroundColor;
-      const drawn = c.backgroundImage !== 'none' || c.borderTopWidth !== '0px' || (c.backgroundColor !== canvas && c.backgroundColor !== 'rgba(0, 0, 0, 0)');
-      return { drawn, key: `${c.backgroundImage.slice(0, 20)}|${c.borderTopWidth}` };
+      const drawn = c.backgroundImage !== 'none' || c.boxShadow !== 'none' || (c.backgroundColor !== canvas && c.backgroundColor !== 'rgba(0, 0, 0, 0)');
+      return { drawn, key: `${c.backgroundImage.slice(0, 20)}|${c.boxShadow}` };
     }));
     expect(looks.every((l) => l.drawn)).toBe(true);
     expect(new Set(looks.map((l) => l.key)).size).toBe(4);
+  });
+
+  test('each stacked segment is as tall as its share of the day', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-barchart--stacked&viewMode=story');
+    await slots(page, 'stacked').first().waitFor();
+    const heights = await slots(page, 'stacked').nth(0).locator('[data-series]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+    const total = heights.reduce((sum, h) => sum + h, 0);
+    // Nov 10: 18, 11, 7 and 4 of 40
+    for (const [k, value] of [18, 11, 7, 4].entries()) expect(Math.abs(heights[k] - (total * value) / 40)).toBeLessThan(0.6);
+  });
+
+  test('choosing a stacked day at 375px does not move the plot', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-barchart--stacked-long-names&viewMode=story');
+    const plot = page.locator('#stacked-long [role="group"]');
+    await plot.waitFor();
+    const before = (await plot.boundingBox())!.y;
+    await plot.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(readout(page, 'stacked-long')).not.toHaveText('');
+    expect((await plot.boundingBox())!.y).toBe(before);
   });
 });
 

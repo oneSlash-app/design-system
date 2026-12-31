@@ -58,7 +58,8 @@ const fills: { className: string; style?: React.CSSProperties }[] = [
   { className: 'bg-primary-main [forced-color-adjust:none] [@media(forced-colors:active)]:[background-color:CanvasText]' },
   { className: patterned, style: { backgroundImage: 'repeating-linear-gradient(45deg, currentColor 0 2px, transparent 2px 5px)' } },
   { className: patterned, style: { backgroundImage: 'radial-gradient(currentColor 1.5px, transparent 2px)', backgroundSize: '5px 5px' } },
-  { className: 'border-2 border-primary-main [forced-color-adjust:none] [@media(forced-colors:active)]:[border-color:CanvasText]' },
+  // An inset shadow, not a border: a border takes room, and would draw this source larger than its share
+  { className: `shadow-[inset_0_0_0_2px_currentColor] ${patterned}` },
 ];
 
 /**
@@ -113,6 +114,8 @@ export default function BarChart({
       : stack
         ? stackReadout(x[active], parts(active), format, unit)
         : `${x[active]}: ${exactText(data![active].value, format, unit)}`;
+  // The longest day in words, so the readout line keeps its height when a day is chosen
+  const longest = stack ? x.map((label, i) => stackReadout(label, parts(i), format, unit)).reduce((a, b) => (b.length > a.length ? b : a), '') : undefined;
   const table = {
     columns: stack ? [labelHeader, ...names, 'Total'] : [labelHeader, unit ? unit.charAt(0).toUpperCase() + unit.slice(1) : 'Value'],
     rows: stack
@@ -163,20 +166,23 @@ export default function BarChart({
                   {stack ? (
                     stack.days[i].height > 0 && (
                       <div
-                        className={`flex w-full max-w-[64px] flex-col-reverse gap-0.5 rounded-t ${i === active ? 'outline outline-2 outline-offset-1 outline-fg-primary' : ''}`}
+                        className={`flex w-full max-w-[64px] flex-col-reverse rounded-t ${i === active ? 'outline outline-2 outline-offset-1 outline-fg-primary' : ''}`}
                         style={{ height: pct(stack.days[i].height / top) }}
                       >
-                        {stack.days[i].values.map((v, k, all) =>
-                          v !== null && v > 0 ? (
-                            <div
-                              key={k}
-                              data-series={k}
-                              className={`min-h-0 basis-0 ${fills[k].className} ${all.slice(k + 1).some((w) => w !== null && w > 0) ? '' : 'rounded-t'}`}
-                              // A share of the day, so the grow factors add to 1 even for money below 1
-                              style={{ ...fills[k].style, flexGrow: v / stack.days[i].height }}
-                            />
-                          ) : null
-                        )}
+                        {stack.days[i].values.map((v, k, all) => {
+                          if (v === null || v <= 0) return null;
+                          const last = !all.slice(k + 1).some((w) => w !== null && w > 0);
+                          return (
+                            // The segment is exactly its share of the day (the grow factors add to 1, even for
+                            // money below 1). The 2px gap above it comes out of its own fill, so it adds no height.
+                            <div key={k} data-series={k} className="relative min-h-0 basis-0" style={{ flexGrow: v / stack.days[i].height }}>
+                              <div
+                                className={`absolute inset-x-0 bottom-0 ${last ? 'top-0 rounded-t' : 'top-0.5'} ${fills[k].className}`}
+                                style={fills[k].style}
+                              />
+                            </div>
+                          );
+                        })}
                       </div>
                     )
                   ) : (
@@ -238,6 +244,7 @@ export default function BarChart({
       title={title}
       summary={summary}
       readout={readout}
+      readoutRoom={longest}
       loading={loading}
       empty={empty}
       emptyText={emptyText}
