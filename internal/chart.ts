@@ -107,3 +107,56 @@ export function seriesReadout(label: string, points: { name: string; value: numb
   const parts = points.map((p) => (has(p.value) ? `${exactText(p.value, format, unit)} ${p.name}` : `No data for ${p.name}`));
   return `${label}: ${parts.join(', ')}`;
 }
+
+export interface StackDay {
+  /** One per series; null when missing or not a finite number */
+  values: (number | null)[];
+  /** The true sum, or null when any series is missing */
+  total: number | null;
+  /** The sum of the positive values, or 0 when total is null. The bar's height. */
+  height: number;
+}
+
+export interface Stack {
+  days: StackDay[];
+  /** Per series, over complete days only */
+  totals: (number | null)[];
+  /** Over complete days only */
+  total: number | null;
+  /** Some day is not complete */
+  gaps: boolean;
+}
+
+const known = (v: number | null | undefined): v is number => typeof v === 'number' && Number.isFinite(v);
+const add = (values: number[]) => clean(values.reduce((sum, v) => sum + v, 0));
+
+/** The sums of `n` stacked days. A day with any series missing has no total and no bar. */
+export function stackDays(n: number, series: { values: (number | null)[] }[]): Stack {
+  const days: StackDay[] = Array.from({ length: n }, (_, i) => {
+    const values = series.map((s) => {
+      const v = s.values[i];
+      return known(v) ? v : null;
+    });
+    if (!values.every(known)) return { values, total: null, height: 0 };
+    return { values, total: add(values), height: add(values.filter((v) => v > 0)) };
+  });
+  const complete = days.filter((d) => d.total !== null);
+  const sum = (pick: (d: StackDay) => number) => (complete.length ? add(complete.map(pick)) : null);
+  return {
+    days,
+    totals: series.map((_, k) => sum((d) => d.values[k]!)),
+    total: sum((d) => d.total!),
+    gaps: complete.length < days.length,
+  };
+}
+
+/**
+ * A stacked day in words: 'Nov 14: 58 comments. Figma 30, Jira 28.' With a source missing there is no
+ * total: 'Nov 14: Figma 30, No data for Jira.'
+ */
+export function stackReadout(label: string, parts: { name: string; value: number | null }[], format: ChartFormat = 'count', unit?: string): string {
+  if (!parts.some((p) => known(p.value))) return `${label}: No data`;
+  const list = parts.map((p) => (known(p.value) ? `${p.name} ${exactText(p.value, format)}` : `No data for ${p.name}`)).join(', ');
+  if (!parts.every((p) => known(p.value))) return `${label}: ${list}.`;
+  return `${label}: ${exactText(add(parts.map((p) => p.value!)), format, unit)}. ${list}.`;
+}

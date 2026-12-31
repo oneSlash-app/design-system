@@ -132,3 +132,17 @@ test('the selected row pair is gated and passes in every theme and mode', () => 
     assert.ok(r.ratio >= r.min, `${r.theme} ${r.mode}: ${r.ratio}`);
   }
 });
+
+test('the chart fill is gated at 3:1 on the two lightest surfaces in every theme', () => {
+  const { report, failures } = checkContrast(tokens);
+  assert.deepEqual(failures, []);
+  for (const bg of ['accent200', 'accent300']) {
+    const rows = report.filter((r) => r.pair === `primary.main on background.${bg} (chart fill)`);
+    for (const theme of ['default', ...Object.keys(tokens.themes)]) {
+      for (const mode of ['light', 'dark']) {
+        const row = rows.find((r) => r.theme === theme && r.mode === mode);
+        assert.ok(row && row.gated && row.min === 3, `${theme} ${mode} ${bg}`);
+      }
+    }
+  }
+});
