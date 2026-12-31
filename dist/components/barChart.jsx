@@ -1,42 +1,66 @@
 'use client';
 import React, { useId, useRef, useState } from 'react';
 import ChartFrame, { labelRow, plotTop } from '../internal/chartFrame';
-import { axisText, exactText, labelEvery, nextPoint, niceTicks } from '../internal/chart';
+import { axisText, exactText, labelEvery, nextPoint, niceTicks, stackDays, stackReadout } from '../internal/chart';
 import { focusRing } from './sharedStyles';
 const pct = (n) => `${Math.round(n * 10000) / 100}%`;
+// Stacked fills, bottom first: solid, stripes, dots, outline. They differ by pattern, not by hue, so they
+// hold in forced colors, where every one is CanvasText.
+const patterned = 'text-primary-main [forced-color-adjust:none] [@media(forced-colors:active)]:[color:CanvasText]';
+const fills = [
+    { className: 'bg-primary-main [forced-color-adjust:none] [@media(forced-colors:active)]:[background-color:CanvasText]' },
+    { className: patterned, style: { backgroundImage: 'repeating-linear-gradient(45deg, currentColor 0 2px, transparent 2px 5px)' } },
+    { className: patterned, style: { backgroundImage: 'radial-gradient(currentColor 1.5px, transparent 2px)', backgroundSize: '5px 5px' } },
+    { className: 'border-2 border-primary-main [forced-color-adjust:none] [@media(forced-colors:active)]:[border-color:CanvasText]' },
+];
 /**
  * A column chart of one count per day or week, drawn by ODS: HTML columns sized in percent, so the server
  * and the browser render the same markup. The y axis starts at 0 with round ticks, short on the axis and
  * exact in the readout and the table. The plot is one tab stop: Left, Right, Home and End move the
  * highlighted bar, and the readout line under the title says its value. 'Show Table' gives the exact values.
  * A 0 or a value below 0 draws no bar (the axis starts at 0); its readout and table row give the value.
+ * With `series` each column stacks its sources, a list under the plot names them with their totals, and a
+ * day with a source missing draws no bar.
  */
-export default function BarChart({ id, title, summary, data, unit, labelHeader = 'Date', format = 'count', height = 200, loading = false, emptyText = 'No data for this range yet', 'aria-label': ariaLabel, }) {
+export default function BarChart({ id, title, summary, data, labels: seriesLabels, series, unit, labelHeader = 'Date', format = 'count', height = 200, loading = false, emptyText = 'No data for this range yet', 'aria-label': ariaLabel, }) {
     const autoId = useId();
     const base = id ?? `bar-chart-${autoId.replace(/:/g, '')}`;
     const [active, setActive] = useState(-1);
     const plotRef = useRef(null);
-    const values = data.map((d) => d.value).filter((v) => v !== null && Number.isFinite(v));
+    const names = series?.map((x) => x.name) ?? [];
+    const x = series ? (seriesLabels ?? []) : (data ?? []).map((d) => d.label);
+    const n = x.length;
+    const stack = series ? stackDays(n, series) : null;
+    const values = stack
+        ? stack.days.flatMap((d) => d.values).filter((v) => v !== null)
+        : (data ?? []).map((d) => d.value).filter((v) => v !== null && Number.isFinite(v));
     const empty = values.length === 0;
     // A count never gets a fractional tick
-    const ticks = niceTicks(Math.max(0, ...values), 4, { integer: format === 'count' });
+    const heights = stack ? stack.days.map((d) => d.height) : values;
+    const ticks = niceTicks(Math.max(0, ...heights), 4, { integer: format === 'count' });
     const top = ticks[ticks.length - 1];
     // Past 24 points six labels leave too little room for 'Oct 18' on a phone, so a month gets four (as LineChart does)
-    const most = data.length > 24 ? 4 : 6;
-    const labels = new Set(labelEvery(data.length, most));
-    const step = data.length > 0 ? Math.ceil(data.length / most) : 1;
-    const point = data[active];
-    const readout = point ? `${point.label}: ${exactText(point.value, format, unit)}` : '';
+    const most = n > 24 ? 4 : 6;
+    const labels = new Set(labelEvery(n, most));
+    const step = n > 0 ? Math.ceil(n / most) : 1;
+    const parts = (i) => names.map((name, k) => ({ name, value: stack.days[i].values[k] }));
+    const readout = active < 0 || active >= n
+        ? ''
+        : stack
+            ? stackReadout(x[active], parts(active), format, unit)
+            : `${x[active]}: ${exactText(data[active].value, format, unit)}`;
     const table = {
-        columns: [labelHeader, unit ? unit.charAt(0).toUpperCase() + unit.slice(1) : 'Value'],
-        rows: data.map((d) => [d.label, exactText(d.value, format)]),
+        columns: stack ? [labelHeader, ...names, 'Total'] : [labelHeader, unit ? unit.charAt(0).toUpperCase() + unit.slice(1) : 'Value'],
+        rows: stack
+            ? stack.days.map((d, i) => [x[i], ...d.values.map((v) => exactText(v, format)), exactText(d.total, format)])
+            : (data ?? []).map((d) => [d.label, exactText(d.value, format)]),
     };
     const onKeyDown = (e) => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key))
             return;
         // The keys move the bar, not the page
         e.preventDefault();
-        setActive(nextPoint(e.key, active, data.length));
+        setActive(nextPoint(e.key, active, n));
     };
     // Pointer leave keeps the bar a keyboard user chose
     const onPointerLeave = () => {
@@ -54,29 +78,45 @@ export default function BarChart({ id, title, summary, data, unit, labelHeader =
           <div className="relative" style={{ height }}>
             {ticks.map((t) => (<div key={t} className="absolute inset-x-0 border-t border-misc-divider" style={{ bottom: pct(t / top) }}/>))}
             <div className="absolute inset-0 flex items-end gap-0.5">
-              {data.map((d, i) => (<div key={i} className="flex h-full min-w-0 flex-1 items-end justify-center" onPointerEnter={() => setActive(i)}>
-                  {d.value !== null && d.value > 0 && Number.isFinite(d.value) && (<div className={`w-full max-w-[64px] rounded-t border-2 border-transparent ${i === active ? 'bg-fg-primary outline outline-2 outline-offset-1 outline-fg-primary' : 'bg-primary-main'}`} style={{ height: pct(d.value / top) }}/>)}
+              {x.map((_, i) => (<div key={i} className="flex h-full min-w-0 flex-1 items-end justify-center" onPointerEnter={() => setActive(i)}>
+                  {stack ? (stack.days[i].height > 0 && (<div className={`flex w-full max-w-[64px] flex-col-reverse gap-0.5 rounded-t ${i === active ? 'outline outline-2 outline-offset-1 outline-fg-primary' : ''}`} style={{ height: pct(stack.days[i].height / top) }}>
+                        {stack.days[i].values.map((v, k, all) => v !== null && v > 0 ? (<div key={k} data-series={k} className={`min-h-0 basis-0 ${fills[k].className} ${all.slice(k + 1).some((w) => w !== null && w > 0) ? '' : 'rounded-t'}`} 
+                // A share of the day, so the grow factors add to 1 even for money below 1
+                style={{ ...fills[k].style, flexGrow: v / stack.days[i].height }}/>) : null)}
+                      </div>)) : (data[i].value !== null && data[i].value > 0 && Number.isFinite(data[i].value) && (<div className={`w-full max-w-[64px] rounded-t border-2 border-transparent ${i === active ? 'bg-fg-primary outline outline-2 outline-offset-1 outline-fg-primary' : 'bg-primary-main'}`} style={{ height: pct(data[i].value / top) }}/>))}
                 </div>))}
             </div>
           </div>
           <div className={`${labelRow} text-caption text-fg-secondary`}>
-            {data.map((d, i) => {
+            {x.map((label, i) => {
             if (!labels.has(i))
                 return null;
-            const slot = 1 / data.length;
+            const slot = 1 / n;
             // A label may take the room up to the next label. The last keeps to the plot's right edge; the first may
             // reach 16px into the tick column, which is never narrower, so nothing scrolls sideways
             const room = pct(step * slot);
-            const style = step > 1 && i === data.length - 1
+            const style = step > 1 && i === n - 1
                 ? { right: 0, maxWidth: room }
                 : { left: pct((i + 0.5) * slot), maxWidth: i === 0 ? `min(${room}, calc(${pct(slot)} + 32px))` : room, transform: 'translateX(-50%)' };
-            return (<span key={i} title={d.label} className="absolute top-0 truncate text-center" style={style}>
-                  {d.label}
+            return (<span key={i} title={label} className="absolute top-0 truncate text-center" style={style}>
+                  {label}
                 </span>);
         })}
           </div>
         </div>
       </div>
     </div>);
-    return (<ChartFrame id={base} title={title} summary={summary} readout={readout} loading={loading} empty={empty} emptyText={emptyText} table={table} plot={plot} height={height}/>);
+    // The only legend: each source in the order the bars stack, bottom first. While loading, the names only.
+    const list = stack && (loading || !empty) ? (<ul aria-label="Sources" className="flex flex-col gap-small text-body2">
+      {names.map((name, k) => (<li key={k} className="flex items-center gap-small">
+          <span aria-hidden="true" className={`h-3 w-3 shrink-0 ${fills[k].className}`} style={fills[k].style}/>
+          <span className="min-w-0 flex-1 break-words text-fg-primary">{name}</span>
+          {!loading && <span className="whitespace-nowrap text-fg-secondary">{exactText(stack.totals[k], format)}</span>}
+        </li>))}
+      {!loading && (<li className="flex items-center gap-small border-t border-misc-divider pt-small text-fg-primary">
+          <span className="min-w-0 flex-1">{stack.gaps ? 'Total on the days with data' : 'Total'}</span>
+          <span className="whitespace-nowrap">{exactText(stack.total, format, unit)}</span>
+        </li>)}
+    </ul>) : undefined;
+    return (<ChartFrame id={base} title={title} summary={summary} readout={readout} loading={loading} empty={empty} emptyText={emptyText} table={table} plot={plot} footer={list} height={height}/>);
 }

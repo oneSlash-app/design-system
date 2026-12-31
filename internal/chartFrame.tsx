@@ -41,11 +41,13 @@ export interface ChartFrameProps {
   /** The plot's drawn height in px, so the loading Skeleton keeps the chart's size */
   height: number;
   legend?: React.ReactNode;
+  /** After the plot, before 'Show Table' */
+  footer?: React.ReactNode;
 }
 
 // The frame both charts share: the title, the summary, the legend, a polite readout line, the plot,
 // and 'Show Table' with the exact values. Not exported from the package; BarChart and LineChart use it.
-export default function ChartFrame({ id, title, summary, readout, loading = false, empty = false, emptyText, table, plot, height, legend }: ChartFrameProps) {
+export default function ChartFrame({ id, title, summary, readout, loading = false, empty = false, emptyText, table, plot, height, legend, footer }: ChartFrameProps) {
   const [open, setOpen] = useState(false);
   const titleId = `${id}-title`;
   const tableId = `${id}-table`;
@@ -71,6 +73,7 @@ export default function ChartFrame({ id, title, summary, readout, loading = fals
       ) : (
         plot
       )}
+      {footer}
       {ready && (
         <>
           <div className="flex">
@@ -90,7 +93,7 @@ export default function ChartFrame({ id, title, summary, readout, loading = fals
                 <TableHeader>
                   <TableRow>
                     {table.columns.map((c, i) => (
-                      <TableHeaderCell key={c} align={i === 0 ? 'left' : 'right'}>{c}</TableHeaderCell>
+                      <TableHeaderCell key={i} align={i === 0 ? 'left' : 'right'}>{c}</TableHeaderCell>
                     ))}
                   </TableRow>
                 </TableHeader>

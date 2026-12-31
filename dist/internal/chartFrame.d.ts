@@ -25,5 +25,7 @@ export interface ChartFrameProps {
     /** The plot's drawn height in px, so the loading Skeleton keeps the chart's size */
     height: number;
     legend?: React.ReactNode;
+    /** After the plot, before 'Show Table' */
+    footer?: React.ReactNode;
 }
-export default function ChartFrame({ id, title, summary, readout, loading, empty, emptyText, table, plot, height, legend }: ChartFrameProps): React.JSX.Element;
+export default function ChartFrame({ id, title, summary, readout, loading, empty, emptyText, table, plot, height, legend, footer }: ChartFrameProps): React.JSX.Element;

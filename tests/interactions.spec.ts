@@ -6090,6 +6090,38 @@ test.describe('BarChart', () => {
     await page.mouse.move(5, 5);
     await expect(readout(page, 'month')).toHaveText('Oct 21: 40 comments');
   });
+
+  test('a stacked day reads its total and each source, and the table has a column per source', async ({ page }) => {
+    await page.goto('/iframe.html?id=components-barchart--stacked&viewMode=story');
+    const plot = page.getByRole('group', { name: 'Comments this week' });
+    await plot.focus();
+    await page.keyboard.press('Home');
+    await expect(readout(page, 'stacked')).toHaveText('Nov 10: 40 comments. Figma 18, Jira 11, Notion 7, GitHub 4.');
+    await page.getByRole('button', { name: 'Show Table' }).click();
+    await expect(page.getByRole('table', { name: 'Comments this week' }).getByRole('columnheader')).toHaveText(['Date', 'Figma', 'Jira', 'Notion', 'GitHub', 'Total']);
+  });
+
+  test('long source names wrap at 375px with no sideways scroll', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=components-barchart--stacked-long-names&viewMode=story');
+    await page.getByRole('list', { name: 'Sources' }).waitFor();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  });
+
+  test('forced colors keep four fills that differ by pattern', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/iframe.html?id=components-barchart--stacked&viewMode=story');
+    const swatches = page.getByRole('list', { name: 'Sources' }).locator('li > span[aria-hidden]');
+    await expect(swatches).toHaveCount(4);
+    const looks = await swatches.evaluateAll((els) => els.map((el) => {
+      const c = getComputedStyle(el);
+      const canvas = getComputedStyle(document.body).backgroundColor;
+      const drawn = c.backgroundImage !== 'none' || c.borderTopWidth !== '0px' || (c.backgroundColor !== canvas && c.backgroundColor !== 'rgba(0, 0, 0, 0)');
+      return { drawn, key: `${c.backgroundImage.slice(0, 20)}|${c.borderTopWidth}` };
+    }));
+    expect(looks.every((l) => l.drawn)).toBe(true);
+    expect(new Set(looks.map((l) => l.key)).size).toBe(4);
+  });
 });
 
 test.describe('LineChart', () => {

@@ -999,6 +999,36 @@ test('BarChart table header names the labels: Date by default, else the caller\'
   assert.deepEqual(seen[1], { columns: ['Team', 'Value'], rows: [['Support', '3'], ['Sales', 'No data']] });
 });
 
+const stackProps = {
+  id: 'sources', title: 'Comments per day', summary: 'Figma had the most.', unit: 'comments',
+  labels: ['Nov 10', 'Nov 11'],
+  series: [{ name: 'Figma', values: [30, 20] }, { name: 'Jira', values: [10, null] }],
+};
+
+test('BarChart stacks two series and draws no bar for a day with one missing', () => {
+  const out = html(h(load('barChart'), stackProps));
+  assert.equal((out.match(/data-series="0"/g) || []).length, 1);
+  assert.equal((out.match(/data-series="1"/g) || []).length, 1);
+  assert.match(out, /aria-label="Sources"/);
+  assert.match(out, /Total on the days with data/);
+  assert.match(out, />40 comments</);
+});
+
+test('BarChart stacked table keeps every column, even with repeated names', () => {
+  const BarChart = load('barChart');
+  const frame = require(path.join(dist, 'internal', 'chartFrame.jsx'));
+  const real = frame.default;
+  const seen = [];
+  frame.default = (props) => { seen.push(props.table); return null; };
+  try {
+    html(h(BarChart, { ...stackProps, series: stackProps.series.map((x) => ({ ...x, name: 'Total' })) }));
+  } finally {
+    frame.default = real;
+  }
+  assert.deepEqual(seen[0].columns, ['Date', 'Total', 'Total', 'Total']);
+  assert.deepEqual(seen[0].rows[1], ['Nov 11', '20', 'No data', 'No data']);
+});
+
 test('BarChart with all null shows the empty text and no table button', () => {
   const BarChart = load('barChart');
   for (const data of [week.map((d) => ({ ...d, value: null })), []]) {

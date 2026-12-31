@@ -16,7 +16,7 @@ export const plotTop = 'pt-3';
 export const labelRow = 'relative mt-3 h-[1.125rem]';
 // The frame both charts share: the title, the summary, the legend, a polite readout line, the plot,
 // and 'Show Table' with the exact values. Not exported from the package; BarChart and LineChart use it.
-export default function ChartFrame({ id, title, summary, readout, loading = false, empty = false, emptyText, table, plot, height, legend }) {
+export default function ChartFrame({ id, title, summary, readout, loading = false, empty = false, emptyText, table, plot, height, legend, footer }) {
     const [open, setOpen] = useState(false);
     const titleId = `${id}-title`;
     const tableId = `${id}-table`;
@@ -35,6 +35,7 @@ export default function ChartFrame({ id, title, summary, readout, loading = fals
           </div>
           <div className={labelRow}/>
         </div>) : empty ? (<EmptyBox size="small" text={emptyText}/>) : (plot)}
+      {footer}
       {ready && (<>
           <div className="flex">
             <Button type="tertiary" size="small" state="enabled" label={open ? 'Hide Table' : 'Show Table'} aria-expanded={open} aria-controls={tableId} onClickButton={() => setOpen((o) => !o)}/>
@@ -43,7 +44,7 @@ export default function ChartFrame({ id, title, summary, readout, loading = fals
             {open && (<TableContainer aria-label={title}>
                 <TableHeader>
                   <TableRow>
-                    {table.columns.map((c, i) => (<TableHeaderCell key={c} align={i === 0 ? 'left' : 'right'}>{c}</TableHeaderCell>))}
+                    {table.columns.map((c, i) => (<TableHeaderCell key={i} align={i === 0 ? 'left' : 'right'}>{c}</TableHeaderCell>))}
                   </TableRow>
                 </TableHeader>
                 {table.rows.map((row, r) => (<TableRow key={r}>
