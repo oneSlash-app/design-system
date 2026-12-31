@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.48.0] - 2026-12-31
+
+### Added
+
+- `BarChart`: `labels` with two to four `series` stacks several sources in one column. A list under the plot names each source with its total, and a day with a source missing draws no bar. The fills differ by pattern, not by color.
+- The `chart` case has a third option, `stacked`. The case now allows stacked bars for that option only.
+
+### Changed
+
+- `BarChartProps` is now a type with two shapes, so an interface can no longer `extends` it. Use `type X = BarChartProps & { ... }`.
+
 ## [2.47.2] - 2026-12-24
 
 ### Fixed
