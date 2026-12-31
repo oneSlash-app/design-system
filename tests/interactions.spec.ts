@@ -2740,7 +2740,7 @@ test.describe('Shell cases', () => {
 
   test('no case of batch 9 scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const id of ['task-header-people-change-status', 'task-header-agent-sets-status', 'plan-sign-off-one-approver', 'plan-sign-off-team', 'activity-timeline-activity', 'activity-timeline-versions', 'comment-thread-card', 'comment-thread-thread', 'onboarding-steps', 'onboarding-checklist', 'ask-page-first-visit', 'ask-page-answered', 'chart-bars', 'chart-lines', 'leaderboard-ranked', 'leaderboard-table']) {
+    for (const id of ['task-header-people-change-status', 'task-header-agent-sets-status', 'plan-sign-off-one-approver', 'plan-sign-off-team', 'activity-timeline-activity', 'activity-timeline-versions', 'comment-thread-card', 'comment-thread-thread', 'onboarding-steps', 'onboarding-checklist', 'ask-page-first-visit', 'ask-page-answered', 'chart-bars', 'chart-lines', 'chart-stacked', 'leaderboard-ranked', 'leaderboard-table']) {
       await page.goto(`/iframe.html?id=cases--${id}&viewMode=story`);
       // The story rendered: a missing story shows Storybook's error page, which never scrolls sideways
       await page.locator('#storybook-root > *').first().waitFor({ timeout: 5000 });

@@ -26,8 +26,8 @@
     },
     {
       "ods": "barChart",
-      "swiftui": "Swift Charts `Chart` of `BarMark`s with `.accessibilityLabel` and `.accessibilityValue` per mark",
-      "compose": "No system chart: draw the bars on a `Canvas` with `semantics` per bar, or show the table",
+      "swiftui": "Swift Charts `Chart` of `BarMark`s with `.accessibilityLabel` and `.accessibilityValue` per mark. For stacked series, one `foregroundStyle` per source that differs by pattern, and a list of the sources and their totals under the chart",
+      "compose": "No system chart: draw the bars on a `Canvas` with `semantics` per bar (per day for stacked series), or show the table",
       "note": "Bars in `primary.main`, the highlighted one in `text.primary`, gridlines in `misc.divider`. The y axis starts at 0; ticks are short (`.compact`), the value and the table exact. A missing day draws no bar and reads \"No data\". Keep a way to show the values as a table."
     },
     {
