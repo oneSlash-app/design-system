@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.48.1] - 2026-12-31
+
+### Changed
+
+- The `chart` case: the `stacked` option counts Month by week, in four bars, and gains the rule to keep stacked bars to 14 or fewer. Daily bars for a month were too thin on a phone to tell the sources apart. `BarChart` is unchanged.
+
 ## [2.48.0] - 2026-12-31
 
 ### Added

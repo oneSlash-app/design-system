@@ -26,14 +26,16 @@ function day(back: number) {
 
 // A real app counts these on the server. The last seven days are the week.
 const week = [40, 46, 38, 52, 58, 61, 72];
-const month = [...Array.from({ length: 23 }, (_, i) => 28 + Math.round(i * 0.8) + ((i * 7) % 5) * 3), ...week];
-// The quarter is counted by week: 13 weeks, the last from Nov 10 to Nov 16.
+// Past a week the bars count by week: 30 daily bars are too thin on a phone to tell the sources apart.
+// The quarter is 13 weeks, the last from Nov 10 to Nov 16, and the month is its last four.
 const quarter = [236, 251, 228, 262, 270, 249, 281, 290, 276, 302, 311, 334, 367];
+
+const weeks: Point[] = quarter.map((value, i) => ({ label: day(6 + (12 - i) * 7), value }));
 
 const data: Record<Range, Point[]> = {
   week: week.map((value, i) => ({ label: day(6 - i), value })),
-  month: month.map((value, i) => ({ label: day(29 - i), value })),
-  quarter: quarter.map((value, i) => ({ label: day(6 + (12 - i) * 7), value })),
+  month: weeks.slice(-4),
+  quarter: weeks,
 };
 
 // A real app counts each platform on the server. Here each day's count is split four ways, and GitHub
@@ -65,7 +67,7 @@ function summary(points: Point[], range: Range) {
   if (known.length === 0) return `No comments were counted ${noun[range]}.`;
   const first = known[0];
   const last = known[known.length - 1];
-  const when = (p: Point) => (range === 'quarter' ? `in the week of ${p.label}` : `on ${p.label}`);
+  const when = (p: Point) => (range !== 'week' ? `in the week of ${p.label}` : `on ${p.label}`);
   const most = `${largest.name} had the most.`;
   if (known.length === 1) return `Comments were counted only ${when(first)}: ${formatCount(first.value)}. ${most}`;
   const move = last.value > first.value ? 'rose' : last.value < first.value ? 'fell' : 'stayed';
@@ -112,12 +114,12 @@ export default function ChartStacked() {
         >
           <BarChart
             id="chart-stacked-per-day"
-            title={range === 'quarter' ? 'Comments per week' : 'Comments per day'}
+            title={range !== 'week' ? 'Comments per week' : 'Comments per day'}
             summary={summary(points, range)}
             labels={points.map((p) => p.label)}
             series={split(points) as [Series, Series, Series, Series]}
             unit="comments"
-            labelHeader={range === 'quarter' ? 'Week of' : 'Date'}
+            labelHeader={range !== 'week' ? 'Week of' : 'Date'}
             loading={loading}
             emptyText={`No comments ${noun[range]}`}
           />

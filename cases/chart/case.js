@@ -40,6 +40,7 @@ module.exports = {
     "Show a chart that could not load as the case 'Load failure' says: an inline error `Alert` 'Could not load comments' with 'Try Again' in its place. Keep the rest of the dashboard.",
     'Write the summary from the days with data. Leave out a day with no data, and never read it as 0.',
     'Keep the sources in the same order in every bar and in the list.',
+    'Keep stacked bars to 14 or fewer. Count a month by week, not by day.',
     "With more than four sources, show the three largest and add the rest as 'Other'.",
     'For stacked bars, write the summary with the change in the total and the largest source.',
     "If only the totals by source matter, use the case 'Breakdown of a total'.",

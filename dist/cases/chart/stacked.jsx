@@ -19,13 +19,14 @@ function day(back) {
 }
 // A real app counts these on the server. The last seven days are the week.
 const week = [40, 46, 38, 52, 58, 61, 72];
-const month = [...Array.from({ length: 23 }, (_, i) => 28 + Math.round(i * 0.8) + ((i * 7) % 5) * 3), ...week];
-// The quarter is counted by week: 13 weeks, the last from Nov 10 to Nov 16.
+// Past a week the bars count by week: 30 daily bars are too thin on a phone to tell the sources apart.
+// The quarter is 13 weeks, the last from Nov 10 to Nov 16, and the month is its last four.
 const quarter = [236, 251, 228, 262, 270, 249, 281, 290, 276, 302, 311, 334, 367];
+const weeks = quarter.map((value, i) => ({ label: day(6 + (12 - i) * 7), value }));
 const data = {
     week: week.map((value, i) => ({ label: day(6 - i), value })),
-    month: month.map((value, i) => ({ label: day(29 - i), value })),
-    quarter: quarter.map((value, i) => ({ label: day(6 + (12 - i) * 7), value })),
+    month: weeks.slice(-4),
+    quarter: weeks,
 };
 // A real app counts each platform on the server. Here each day's count is split four ways, and GitHub
 // takes what is left, so the four add up to the day.
@@ -55,7 +56,7 @@ function summary(points, range) {
         return `No comments were counted ${noun[range]}.`;
     const first = known[0];
     const last = known[known.length - 1];
-    const when = (p) => (range === 'quarter' ? `in the week of ${p.label}` : `on ${p.label}`);
+    const when = (p) => (range !== 'week' ? `in the week of ${p.label}` : `on ${p.label}`);
     const most = `${largest.name} had the most.`;
     if (known.length === 1)
         return `Comments were counted only ${when(first)}: ${formatCount(first.value)}. ${most}`;
@@ -87,7 +88,7 @@ export default function ChartStacked() {
         {/* The dashboard's one range drives the chart too. Below md the switch takes its own line under the title. */}
         <TitleBar title="Dashboard" actionsBelow actions={<SegmentedControl size="small" width="fit" aria-label="Range" options={ranges} value={range} onChange={changeRange}/>}/>
         <SettingsSection title={`Comments ${noun[range]}`} description={`${formatCount(total)} comments ${gap ? 'on the days with data ' : ''}from ${points[0].label} to Nov 16, 2026`} id="chart-stacked-comments">
-          <BarChart id="chart-stacked-per-day" title={range === 'quarter' ? 'Comments per week' : 'Comments per day'} summary={summary(points, range)} labels={points.map((p) => p.label)} series={split(points)} unit="comments" labelHeader={range === 'quarter' ? 'Week of' : 'Date'} loading={loading} emptyText={`No comments ${noun[range]}`}/>
+          <BarChart id="chart-stacked-per-day" title={range !== 'week' ? 'Comments per week' : 'Comments per day'} summary={summary(points, range)} labels={points.map((p) => p.label)} series={split(points)} unit="comments" labelHeader={range !== 'week' ? 'Week of' : 'Date'} loading={loading} emptyText={`No comments ${noun[range]}`}/>
         </SettingsSection>
       </Stack>
     </Center>);
