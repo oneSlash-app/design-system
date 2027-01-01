@@ -65,7 +65,7 @@ test('the increased sets are checked at their higher minimums', () => {
   assert.deepEqual([row.min, row.gated], [7, true]);
   assert.ok(report.some((r) => r.mode === 'lightIncreased' && r.pair === 'misc.divider on background.default' && r.ratio >= 3));
   assert.ok(!report.some((r) => r.mode === 'light' && r.pair === 'misc.divider on background.default'));
-  assert.equal(report.length, 1132);
+  assert.equal(report.length, 1172);
 });
 
 test('report-only pairs stay report-only in the increased sets', () => {
@@ -100,7 +100,7 @@ test('the printed output names every failure, including those with no pair row',
   const t2 = structuredClone(tokens);
   t2.colors.dark.text.disabled = '#FFFFFF';
   assert.match(lines(checkContrast(t2)).join('\n'), /default +darkIncreased +text levels out of order +FAIL/);
-  assert.match(lines(checkContrast(tokens)).at(-1), /^1132 pairs checked, 0 failed$/);
+  assert.match(lines(checkContrast(tokens)).at(-1), /^1172 pairs checked, 0 failed$/);
 });
 
 test('part pairs are checked but never change the derived sets', () => {
@@ -130,5 +130,19 @@ test('the selected row pair is gated and passes in every theme and mode', () => 
   for (const r of rows) {
     assert.equal(r.gated, true);
     assert.ok(r.ratio >= r.min, `${r.theme} ${r.mode}: ${r.ratio}`);
+  }
+});
+
+test('the chart fill is gated at 3:1 on the two lightest surfaces in every theme', () => {
+  const { report, failures } = checkContrast(tokens);
+  assert.deepEqual(failures, []);
+  for (const bg of ['accent200', 'accent300']) {
+    const rows = report.filter((r) => r.pair === `primary.main on background.${bg} (chart fill)`);
+    for (const theme of ['default', ...Object.keys(tokens.themes)]) {
+      for (const mode of ['light', 'dark']) {
+        const row = rows.find((r) => r.theme === theme && r.mode === mode);
+        assert.ok(row && row.gated && row.min === 3, `${theme} ${mode} ${bg}`);
+      }
+    }
   }
 });

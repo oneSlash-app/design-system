@@ -120,13 +120,16 @@ function materialPairs(set, roles, pairs, { increased = false } = {}) {
 const CHECK_ONLY = [
   // Diff's empty note: secondary text on the panel fill
   ['text.secondary', 'background.panel', 4.5],
+  // Stacked bar fills on the two lightest surfaces; pairsFor already gates default and accent100
+  ['primary.main', 'background.accent200', 3, ' (chart fill)'],
+  ['primary.main', 'background.accent300', 3, ' (chart fill)'],
 ];
 
 function checkOnlyPairs(set, { increased = false } = {}) {
   const color = (role) => { const [g, k] = role.split('.'); return set[g][k]; };
   const seen = new Set(pairsFor(set, { increased }).map((p) => p.pair));
   return CHECK_ONLY
-    .map(([fgRole, bgRole, min]) => ({ pair: `${fgRole} on ${bgRole}`, fgRole, bgRole, fg: color(fgRole), bg: color(bgRole), min: increased ? increasedMin(min) : min, gated: true }))
+    .map(([fgRole, bgRole, min, note = '']) => ({ pair: `${fgRole} on ${bgRole}${note}`, fgRole, bgRole, fg: color(fgRole), bg: color(bgRole), min: increased ? increasedMin(min) : min, gated: true }))
     .filter((p) => !seen.has(p.pair));
 }
 

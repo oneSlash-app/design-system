@@ -37,3 +37,32 @@ export declare function seriesReadout(label: string, points: {
     name: string;
     value: number | null;
 }[], format?: ChartFormat, unit?: string): string;
+export interface StackDay {
+    /** One per series; null when missing or not a finite number */
+    values: (number | null)[];
+    /** The true sum, or null when any series is missing */
+    total: number | null;
+    /** The sum of the positive values, or 0 when total is null. The bar's height. */
+    height: number;
+}
+export interface Stack {
+    days: StackDay[];
+    /** Per series, over complete days only */
+    totals: (number | null)[];
+    /** Over complete days only */
+    total: number | null;
+    /** Some day is not complete */
+    gaps: boolean;
+}
+/** The sums of `n` stacked days. A day with any series missing has no total and no bar. */
+export declare function stackDays(n: number, series: {
+    values: (number | null)[];
+}[]): Stack;
+/**
+ * A stacked day in words: 'Nov 14: 58 comments. Figma 30, Jira 28.' With a source missing there is no
+ * total: 'Nov 14: Figma 30, No data for Jira.'
+ */
+export declare function stackReadout(label: string, parts: {
+    name: string;
+    value: number | null;
+}[], format?: ChartFormat, unit?: string): string;

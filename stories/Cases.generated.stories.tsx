@@ -61,6 +61,7 @@ import Changelog_ByMonthExample from "../cases/changelog/by-month";
 import Changelog_MonthRowExample from "../cases/changelog/month-row";
 import Chart_BarsExample from "../cases/chart/bars";
 import Chart_LinesExample from "../cases/chart/lines";
+import Chart_StackedExample from "../cases/chart/stacked";
 import CheckYourEmail_PageExample from "../cases/check-your-email/page";
 import CheckYourEmail_AlertOnLoginExample from "../cases/check-your-email/alert-on-login";
 import CodeSample_BlockExample from "../cases/code-sample/block";
@@ -402,6 +403,7 @@ export const Changelog_ByMonth: Story = { tags: ["shell"], render: () => <Change
 export const Changelog_MonthRow: Story = { tags: ["shell"], render: () => <Changelog_MonthRowExample /> };
 export const Chart_Bars: Story = { tags: ["shell"], render: () => <Chart_BarsExample /> };
 export const Chart_Lines: Story = { tags: ["shell"], render: () => <Chart_LinesExample /> };
+export const Chart_Stacked: Story = { tags: ["shell"], render: () => <Chart_StackedExample /> };
 export const CheckYourEmail_Page: Story = { render: () => <CheckYourEmail_PageExample /> };
 export const CheckYourEmail_AlertOnLogin: Story = { render: () => <CheckYourEmail_AlertOnLoginExample /> };
 export const CodeSample_Block: Story = { tags: ["shell"], render: () => <CodeSample_BlockExample /> };

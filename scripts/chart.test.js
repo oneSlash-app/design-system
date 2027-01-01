@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { dist } = require('./compile-dist');
 
-const { niceTicks, labelEvery, nextPoint, linePath, axisText, exactText, seriesReadout } = require(path.join(dist, 'internal', 'chart.js'));
+const { niceTicks, labelEvery, nextPoint, linePath, axisText, exactText, seriesReadout, stackDays, stackReadout } = require(path.join(dist, 'internal', 'chart.js'));
 
 test('niceTicks starts at 0 and covers the max in 3 to 5 round steps', () => {
   assert.deepEqual(niceTicks(72), [0, 20, 40, 60, 80]);
@@ -119,4 +119,28 @@ test('seriesReadout reads No data for a gap, with a unit or a value that is not 
   assert.equal(seriesReadout('Nov 14', [{ name: 'opened', value: 58 }, { name: 'done', value: NaN }], 'count', 'tasks'), 'Nov 14: 58 tasks opened, No data for done');
   // A value below 0 keeps its value in words
   assert.equal(seriesReadout('Nov 14', [{ name: 'in', value: -3 }]), 'Nov 14: -3 in');
+});
+
+test('stackDays sums complete days only', () => {
+  const s = stackDays(3, [{ values: [30, 5, -2] }, { values: [18, null, 6] }]);
+  assert.deepEqual(s.days.map((d) => d.total), [48, null, 4]);
+  assert.deepEqual(s.days.map((d) => d.height), [48, 0, 6]);
+  assert.deepEqual(s.totals, [28, 24]);
+  assert.equal(s.total, 52);
+  assert.equal(s.gaps, true);
+});
+
+test('stackDays reads a short array as missing, and no complete day as no total', () => {
+  const s = stackDays(2, [{ values: [1] }, { values: [NaN, 2] }]);
+  assert.deepEqual(s.days.map((d) => d.values), [[1, null], [null, 2]]);
+  assert.deepEqual(s.totals, [null, null]);
+  assert.equal(s.total, null);
+});
+
+test('stackReadout gives the total and then each source', () => {
+  const parts = [{ name: 'Figma', value: 30 }, { name: 'Jira', value: 28 }];
+  assert.equal(stackReadout('Nov 14', parts, 'count', 'comments'), 'Nov 14: 58 comments. Figma 30, Jira 28.');
+  assert.equal(stackReadout('Nov 14', [parts[0], { name: 'Jira', value: null }], 'count', 'comments'), 'Nov 14: Figma 30, No data for Jira.');
+  assert.equal(stackReadout('Nov 14', [{ name: 'Figma', value: null }, { name: 'Jira', value: null }]), 'Nov 14: No data');
+  assert.equal(stackReadout('Nov 14', [{ name: 'OpenAI', value: 10 }, { name: 'Google', value: 8.4 }], 'money'), 'Nov 14: $18.40. OpenAI $10.00, Google $8.40.');
 });

@@ -97,3 +97,62 @@ export const Highlighted: Story = {
     plot?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
   },
 };
+
+const stacked = {
+  title: "Comments this week",
+  summary: "Comments rose from 40 on Nov 10 to 72 on Nov 16. Figma had the most.",
+  unit: "comments",
+  labels: week.map((d) => d.label),
+  series: [
+    { name: "Figma", values: [18, 24, 21, 28, 26, 30, 33] },
+    { name: "Jira", values: [11, 14, 13, 17, 16, 18, 20] },
+    { name: "Notion", values: [7, 9, 8, 10, 10, 11, 12] },
+    { name: "GitHub", values: [4, 5, 5, 6, 6, 7, 7] },
+  ] as [
+    { name: string; values: (number | null)[] },
+    { name: string; values: (number | null)[] },
+    { name: string; values: (number | null)[] },
+    { name: string; values: (number | null)[] },
+  ],
+};
+
+export const Stacked: Story = {
+  tags: ["shell"],
+  render: () => <BarChart id="stacked" {...stacked} />,
+};
+
+// Jira has no data on Nov 12, so that day draws no bar
+export const StackedMissing: Story = {
+  render: () => (
+    <BarChart
+      id="stacked-missing"
+      {...stacked}
+      series={[stacked.series[0], { name: "Jira", values: [11, 14, null, 17, 16, 18, 20] }]}
+    />
+  ),
+};
+
+export const StackedHighlighted: Story = {
+  render: () => <BarChart id="stacked-highlighted" {...stacked} />,
+  play: async ({ canvasElement }) => {
+    const plot = canvasElement.querySelector<HTMLElement>("#stacked-highlighted [role='group']");
+    plot?.focus();
+    plot?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+  },
+};
+
+// Long source names, to show the list wraps on a phone
+export const StackedLongNames: Story = {
+  render: () => (
+    <BarChart
+      id="stacked-long"
+      {...stacked}
+      series={[
+        { name: "Figma design file comments all", values: stacked.series[0].values },
+        { name: "Jira issue comments and replie", values: stacked.series[1].values },
+        { name: "Notion page and block comments", values: stacked.series[2].values },
+        { name: "GitHubPullRequestReviewThreads", values: stacked.series[3].values },
+      ]}
+    />
+  ),
+};

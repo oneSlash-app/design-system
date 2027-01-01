@@ -102,3 +102,37 @@ export function seriesReadout(label, points, format = 'count', unit) {
     const parts = points.map((p) => (has(p.value) ? `${exactText(p.value, format, unit)} ${p.name}` : `No data for ${p.name}`));
     return `${label}: ${parts.join(', ')}`;
 }
+const known = (v) => typeof v === 'number' && Number.isFinite(v);
+const add = (values) => clean(values.reduce((sum, v) => sum + v, 0));
+/** The sums of `n` stacked days. A day with any series missing has no total and no bar. */
+export function stackDays(n, series) {
+    const days = Array.from({ length: n }, (_, i) => {
+        const values = series.map((s) => {
+            const v = s.values[i];
+            return known(v) ? v : null;
+        });
+        if (!values.every(known))
+            return { values, total: null, height: 0 };
+        return { values, total: add(values), height: add(values.filter((v) => v > 0)) };
+    });
+    const complete = days.filter((d) => d.total !== null);
+    const sum = (pick) => (complete.length ? add(complete.map(pick)) : null);
+    return {
+        days,
+        totals: series.map((_, k) => sum((d) => d.values[k])),
+        total: sum((d) => d.total),
+        gaps: complete.length < days.length,
+    };
+}
+/**
+ * A stacked day in words: 'Nov 14: 58 comments. Figma 30, Jira 28.' With a source missing there is no
+ * total: 'Nov 14: Figma 30, No data for Jira.'
+ */
+export function stackReadout(label, parts, format = 'count', unit) {
+    if (!parts.some((p) => known(p.value)))
+        return `${label}: No data`;
+    const list = parts.map((p) => (known(p.value) ? `${p.name} ${exactText(p.value, format)}` : `No data for ${p.name}`)).join(', ');
+    if (!parts.every((p) => known(p.value)))
+        return `${label}: ${list}.`;
+    return `${label}: ${exactText(add(parts.map((p) => p.value)), format, unit)}. ${list}.`;
+}
