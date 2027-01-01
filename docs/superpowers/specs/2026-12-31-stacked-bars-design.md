@@ -115,3 +115,13 @@ Version 2.48.0. Merging the version change publishes it, so it waits for your re
 ## Left to the builder
 
 The stripe spacing, the gap width and how the two prop shapes are typed.
+
+## Change in 2.48.1: a month counts by week
+
+A month of daily stacked bars draws about 7px per bar on a 375px phone, too thin to tell stripes from dots. Approaches considered:
+
+1. Count the month by week (picked). Four wide bars on every screen. Only the case example and one rule change. The stacked Month loses daily detail; Week still shows days.
+2. Keep days and scroll sideways. Bars stay readable, but only half the month shows at once.
+3. Keep days and turn the chart on its side on phones. No day is lost, but the chart is about 600px tall and `BarChart` needs a second layout.
+
+The rule: keep stacked bars to 14 or fewer, and count a month by week. A quarter's 13 weeks fit. The month is the last four weeks of the quarter. `BarChart` does not enforce the limit.

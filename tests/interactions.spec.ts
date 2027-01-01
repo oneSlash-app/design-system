@@ -6143,6 +6143,20 @@ test.describe('BarChart', () => {
     await expect(readout(page, 'stacked-long')).not.toHaveText('');
     expect((await plot.boundingBox())!.y).toBe(before);
   });
+
+  test('the stacked chart case counts a month by week, in bars wide enough to read at 375px', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/iframe.html?id=cases--chart-stacked&viewMode=story');
+    await page.getByRole('radio', { name: 'Month' }).click();
+    const plot = page.getByRole('group', { name: 'Comments per week' });
+    await plot.waitFor();
+    const bars = plot.locator('[data-series="0"]');
+    await expect(bars).toHaveCount(4);
+    expect((await bars.first().boundingBox())!.width).toBeGreaterThan(24);
+    await plot.focus();
+    await page.keyboard.press('Home');
+    await expect(page.locator('#chart-stacked-per-day [role="status"]')).toContainText('Oct 20: 302 comments.');
+  });
 });
 
 test.describe('LineChart', () => {
